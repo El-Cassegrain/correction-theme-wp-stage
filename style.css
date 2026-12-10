@@ -1,0 +1,15 @@
+/*
+Theme Name:        WP Stage 2026
+Description:       Rapport de stage interactif d’Elisa Bouchouieff (DEUST Webmaster et Métiers de l’Internet, Université de Limoges). Portage WordPress de l’intégration statique WP-Stage_static : Bootstrap 5.3 personnalisé en Sass, ACF, éditeur classique.
+Author:            Etienne Leriche — correction
+Version:           1.0.0
+Requires at least: 6.0
+Requires PHP:      8.0
+Text Domain:       wp-stage
+*/
+
+/*
+ * Ce fichier ne sert qu’à déclarer le thème : les styles sont compilés depuis le Sass du projet statique
+ * (WP-Stage_static/Correction_Etienne, `npm run css`) puis copiés dans assets/css/main.css,
+ * chargé par inc/setup.php.
+ */

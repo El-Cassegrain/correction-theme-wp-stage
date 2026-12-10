@@ -1,0 +1,8 @@
+# Outils locaux
+.playwright-mcp/
+.claude/
+.vscode/
+node_modules/
+*.log
+Thumbs.db
+.DS_Store

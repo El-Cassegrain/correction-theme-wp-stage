@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>De l’intégration statique au thème WordPress — Guide de correction</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI", sans-serif; color: #888; } }
+@page :first { @bottom-center { content: none; } }
+:root { --p: #7b4bb3; --p2: #efe7f8; --ink: #2b2a2e; --mute: #6b6870; --line: #ddd8e3; --ok: #1f7a4d; --warn: #9a5b00; }
+* { box-sizing: border-box; }
+html { font: 10.4pt/1.55 "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+body { margin: 0; }
+h1, h2, h3, h4 { line-height: 1.2; color: #1d1b20; break-after: avoid; }
+h1 { font-size: 22pt; margin: 0 0 .4em; text-transform: uppercase; letter-spacing: .01em; }
+h2 { font-size: 15pt; margin: 1.6em 0 .5em; text-transform: uppercase; }
+h2::after { content: ""; display: block; width: 36px; height: 4px; background: var(--p); border-radius: 2px; margin-top: 6px; }
+h3 { font-size: 12pt; margin: 1.3em 0 .4em; }
+h4 { font-size: 10.5pt; margin: 1em 0 .3em; color: var(--p); text-transform: uppercase; letter-spacing: .03em; }
+p { margin: 0 0 .7em; }
+a { color: var(--p); text-decoration: none; word-break: break-word; }
+ul, ol { margin: 0 0 .8em; padding-left: 1.3em; }
+li { margin-bottom: .25em; }
+code { font: 9pt Consolas, "Cascadia Mono", monospace; background: #f4f1f7; padding: 0 .25em; border-radius: 3px; }
+pre { font: 8.6pt/1.45 Consolas, "Cascadia Mono", monospace; background: #24212b; color: #ece8f2; padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; break-inside: avoid; margin: .4em 0 .9em; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+pre .c { color: #a99fbb; } pre .k { color: #f0a6ff; } pre .s { color: #b7e4a3; } pre .bad { color: #ff9b9b; }
+table { width: 100%; border-collapse: collapse; margin: .4em 0 1em; font-size: 9.4pt; break-inside: auto; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { background: var(--p2); font-weight: 600; }
+tr { break-inside: avoid; }
+.page-break { break-before: page; }
+.lead { font-size: 12pt; color: #3a3840; }
+.mute { color: var(--mute); }
+.small { font-size: 9pt; }
+
+/* Couverture */
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .band { background: linear-gradient(135deg, #2a1f38, #7b4bb3); color: #fff; border-radius: 14px; padding: 34mm 14mm 16mm; }
+.cover .band h1 { color: #fff; font-size: 27pt; margin-bottom: 8mm; }
+.cover .band p { font-size: 13pt; opacity: .92; max-width: 140mm; }
+.cover .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 9pt; opacity: .8; margin-bottom: 6mm; }
+.cover .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 10mm; font-size: 10pt; }
+.cover .meta b { display: block; text-transform: uppercase; font-size: 8pt; letter-spacing: .08em; color: var(--mute); }
+
+/* Encadrés */
+.box { border: 1px solid var(--line); border-left: 4px solid var(--p); border-radius: 6px; padding: 9px 12px; margin: .6em 0 1em; break-inside: avoid; background: #fbf9fd; }
+.box.ok { border-left-color: var(--ok); background: #f3faf6; }
+.box.warn { border-left-color: var(--warn); background: #fdf8f0; }
+.box > :last-child { margin-bottom: 0; }
+.box .t { font-weight: 700; text-transform: uppercase; font-size: 8.6pt; letter-spacing: .05em; display: block; margin-bottom: 3px; }
+.notes { border: 1.5px dashed #b9a6d3; border-radius: 8px; padding: 8px 12px 10px; margin: .8em 0 1.2em; break-inside: avoid; }
+.notes .t { font-weight: 700; color: var(--p); font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; }
+.notes .q { font-size: 9pt; color: var(--mute); margin: 2px 0 4px; }
+.notes .lines { height: var(--h, 30mm); background: repeating-linear-gradient(to bottom, transparent 0, transparent 7.4mm, #d9d0e6 7.4mm, #d9d0e6 7.6mm); }
+
+/* Étapes */
+.step { break-before: page; }
+.step-head { display: flex; gap: 12px; align-items: center; margin-bottom: 4mm; }
+.step-num { flex: none; width: 15mm; height: 15mm; border-radius: 50%; background: var(--p); color: #fff; font-weight: 800; font-size: 15pt; display: grid; place-items: center; }
+.step-head h2 { margin: 0; }
+.step-head h2::after { display: none; }
+.facts { display: grid; grid-template-columns: 28mm 1fr; gap: 3px 10px; font-size: 9.6pt; margin: 0 0 1em; padding: 8px 12px; background: #f6f3f9; border-radius: 6px; break-inside: avoid; }
+.facts b { color: var(--p); text-transform: uppercase; font-size: 8.3pt; letter-spacing: .05em; padding-top: 2px; }
+.check { list-style: none; padding-left: 0; }
+.check li::before { content: "☐  "; color: var(--ok); font-weight: 700; }
+.docs { font-size: 9.2pt; background: #f4f1f7; border-radius: 6px; padding: 8px 12px; margin: .6em 0 1em; break-inside: avoid; }
+.docs .t { font-weight: 700; font-size: 8.6pt; text-transform: uppercase; letter-spacing: .05em; color: var(--p); }
+.docs ul { margin: 3px 0 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two > div > pre { height: calc(100% - 1.3em); }
+.label { font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.label.bad { color: #b03a3a; } .label.good { color: var(--ok); }
+figure { margin: .6em 0 1.1em; break-inside: avoid; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 8.8pt; color: var(--mute); text-align: center; margin-top: 4px; }
+.toc { columns: 2; column-gap: 10mm; font-size: 9.8pt; }
+.toc li { break-inside: avoid; }
+.res li { margin-bottom: .45em; }
+.res .d { display: block; font-size: 8.9pt; color: var(--mute); }
+</style>
+</head>
+<body>
+
+<!-- ============================ COUVERTURE ============================ -->
+<section class="cover">
+  <div class="band">
+    <div class="kicker">DEUST Webmaster et Métiers de l’Internet · Rapport de stage interactif</div>
+    <h1>De l’intégration statique<br>au thème WordPress</h1>
+    <p>Guide de correction pas à pas : ce qui a été changé dans ton thème, pourquoi, et comment le refaire seule.
+       Avec, en introduction, une réflexion sur le choix d’un CMS, d’un framework et de la manière de construire un site.</p>
+  </div>
+  <div class="meta">
+    <div><b>Pour</b>Elisa Bouchouieff</div>
+    <div><b>Par</b>Etienne Leriche, tuteur de stage</div>
+    <div><b>Point de départ</b>Ta sauvegarde du thème du 9 décembre 2026</div>
+    <div><b>Point d’arrivée</b>Le thème corrigé <code>wp-stage</code> (+ son README.md)</div>
+  </div>
+</section>
+
+<!-- ============================ PROGRAMME ============================ -->
+<section class="page-break">
+  <h1>Ton programme de demain</h1>
+  <p class="lead">Dans cet ordre. Ne saute pas d’étape : chacune prépare la suivante. Coche au fur et à mesure.</p>
+  <table>
+    <tr><th style="width:8%">#</th><th style="width:44%">À faire</th><th>Où</th></tr>
+    <tr><td>1</td><td><strong>Récupérer le thème corrigé</strong> sur GitHub et le copier dans ton site Local</td><td>Étape 0 · A et B</td></tr>
+    <tr><td>2</td><td><strong>Installer les extensions</strong> Classic Editor et ACF, puis activer le thème</td><td>Étape 0 · C et D</td></tr>
+    <tr><td>3</td><td><strong>Remplir le site</strong> avec le contenu de démonstration</td><td>Étape 0 · E</td></tr>
+    <tr><td>4</td><td><strong>Passer ton site en HTTPS</strong> (fini le « Non sécurisé »)</td><td>Étape 15 + README § 10</td></tr>
+    <tr><td>5</td><td><strong>Lire l’introduction</strong> et répondre dans les cadres <em>Mes notes</em></td><td>Introduction</td></tr>
+    <tr><td>6</td><td><strong>Parcourir les étapes 1 à 8</strong> : ouvrir chaque fichier cité, tester les « Vérifier », écrire tes notes</td><td>Étapes 1 à 8</td></tr>
+    <tr><td>7</td><td><strong>En dernier : ACF</strong>. Étape 9, puis la vidéo Grafikart « Plugin ACF », puis l’exercice du sous-titre</td><td>Étape 9, « Pour continuer », Étape 16</td></tr>
+  </table>
+  <div class="box"><span class="t">Si tu bloques</span>
+    Note précisément <strong>ce que tu as fait</strong>, <strong>ce que tu attendais</strong> et <strong>ce qui s’est passé</strong> (copie le message d’erreur mot pour mot).
+    On regardera ensemble. Bloquer n’est pas un échec : c’est le moment où on apprend le plus, à condition de l’avoir noté.</div>
+  <ul class="check">
+    <li>1 · Thème récupéré</li><li>2 · Extensions installées, thème activé</li><li>3 · Contenu de démo en place</li>
+    <li>4 · Site en HTTPS</li><li>5 · Introduction lue, notes écrites</li><li>6 · Étapes 1 à 8 faites</li><li>7 · ACF + exercice du sous-titre</li>
+  </ul>
+</section>
+
+<!-- ============================ MODE D'EMPLOI ============================ -->
+<section class="page-break">
+  <h1>Avant de commencer</h1>
+  <p class="lead">Ce document n’est pas à lire d’une traite. C’est un <strong>cahier de travail</strong> : tu avances étape par étape,
+    tu ouvres les fichiers dont on parle, tu testes, et tu écris ce que tu as compris.</p>
+
+  <h3>Les règles du jeu</h3>
+  <ol>
+    <li><strong>Pas d’IA pour l’instant.</strong> On apprend à marcher avant d’apprendre à courir. Une IA écrit du code qui « marche »
+      sans que tu saches pourquoi, et le jour où il casse, tu ne sais pas le réparer. Tes outils : ce guide, le
+      <code>README.md</code> du thème, la documentation officielle (liens dans chaque étape), l’inspecteur du navigateur et tes notes.</li>
+    <li><strong>Une étape à la fois.</strong> Chaque étape se termine par une liste « Vérifier » : ne passe à la suivante que quand tout est coché.</li>
+    <li><strong>Écris au fur et à mesure.</strong> Chaque étape a un cadre <em>Mes notes</em>. Écris avec tes mots, pas en recopiant le guide :
+      ce que tu as compris, ce qui t’a surprise, ce que tu ne comprends pas encore. Une question notée vaut mieux qu’une
+      impression vague. On reprendra tes notes ensemble.</li>
+    <li><strong>Lis la doc officielle citée.</strong> Pas tout : la section indiquée. C’est l’habitude la plus utile que tu puisses prendre.
+      Les liens en <em>developer.wordpress.org</em> sont en anglais : c’est normal, la doc de référence l’est presque toujours.</li>
+  </ol>
+
+  <h3>Comment est construite une étape</h3>
+  <div class="facts">
+    <b>Objectif</b><span>ce qu’on veut obtenir, en une phrase</span>
+    <b>Avant</b><span>ce qu’il y avait dans ta version</span>
+    <b>Fichiers</b><span>où regarder dans le thème corrigé</span>
+  </div>
+  <p>Puis : <strong>ce qu’on fait</strong>, <strong>pourquoi</strong>, la <strong>doc à lire</strong>, la liste <strong>Vérifier</strong> et tes <strong>notes</strong>.</p>
+
+  <h3>Sommaire</h3>
+  <ol class="toc">
+    <li><strong>Ton programme de demain</strong></li>
+    <li><strong>Introduction : CMS, framework et façon de construire</strong></li>
+    <li>Étape 0 · Récupérer le thème et préparer le site</li>
+    <li>Étape 1 · La carte d’identité : style.css</li>
+    <li>Étape 2 · functions.php et le dossier inc/</li>
+    <li>Étape 3 · header.php et footer.php</li>
+    <li>Étape 4 · Des menus administrables</li>
+    <li>Étape 5 · La hiérarchie des templates</li>
+    <li>Étape 6 · La Boucle et les template parts</li>
+    <li>Étape 7 · Fonctions d’affichage et échappement</li>
+    <li>Étape 8 · Le CPT « projet » et sa taxonomie</li>
+    <li>Étape 9 · Les champs ACF</li>
+    <li>Étape 10 · Les pages particulières</li>
+    <li>Étape 11 · Le formulaire de contact</li>
+    <li>Étape 12 · Titre, description, nombre d’articles</li>
+    <li>Étape 13 · Le contenu de démonstration</li>
+    <li>Étape 14 · L’en-tête « cover » et deux bugs CSS</li>
+    <li>Étape 15 · Passer le site en HTTPS</li>
+    <li>Étape 16 · À toi : exercice et debug</li>
+    <li>Pour continuer : la formation Grafikart</li>
+    <li>Pour finir</li>
+  </ol>
+
+  <div class="notes" style="--h:38mm"><div class="t">Mes notes — avant de commencer</div>
+    <div class="q">Qu’est-ce qui te semble le plus flou aujourd’hui dans WordPress ? Écris-le maintenant : tu reliras ça à la fin.</div>
+    <div class="lines"></div></div>
+</section>
+
+<!-- ============================ INTRODUCTION ============================ -->
+<section class="page-break">
+  <h1>Introduction<br><span style="font-size:14pt;color:var(--p)">CMS, framework, et la façon de construire un site</span></h1>
+  <p class="lead">Avant de toucher au code, une question qu’un client te posera (ou que tu devrais lui poser) :
+    <em>avec quoi construit-on ce site, et pourquoi ?</em> Il n’y a pas d’outil « meilleur » dans l’absolu, il y a des outils adaptés à un besoin.</p>
+
+  <h2>1. CMS ou framework : deux points de départ</h2>
+  <p><strong>Un CMS</strong> (<em>Content Management System</em> : WordPress, Drupal, Joomla…) est un logiciel <strong>déjà complet</strong> :
+    une base de données, un back-office pour saisir du contenu, des comptes utilisateurs, des URL. Le développeur l’habille avec un
+    <strong>thème</strong> et l’étend avec du code. On part d’une maison déjà construite qu’on aménage.</p>
+  <p><strong>Un framework</strong> (Laravel, Symfony côté PHP ; Nuxt, Next côté JavaScript…) est une <strong>boîte à outils</strong> :
+    routage, composants, accès aux données. Rien n’existe tant que tu ne l’as pas écrit, y compris l’interface d’administration.
+    On part d’un terrain avec des matériaux de qualité.</p>
+  <p><strong>Le « headless »</strong> combine les deux : un CMS sert uniquement de back-office (le contenu est lu par une API), et le site
+    visible est construit avec un framework. C’est ce que fait Etienne pour son site de poésie : WordPress (avec des custom post types)
+    en coulisse, Nuxt devant.</p>
+
+  <figure>
+    <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7b4bb3"/></marker></defs>
+      <!-- CMS -->
+      <text x="115" y="22" text-anchor="middle" font-weight="700" font-size="15" fill="#1d1b20">CMS classique</text>
+      <rect x="20" y="36" width="190" height="56" rx="8" fill="#efe7f8" stroke="#7b4bb3"/>
+      <text x="115" y="60" text-anchor="middle" font-size="12.5" font-weight="600">Back-office</text>
+      <text x="115" y="78" text-anchor="middle" font-size="11" fill="#6b6870">la cliente saisit</text>
+      <rect x="20" y="112" width="190" height="56" rx="8" fill="#efe7f8" stroke="#7b4bb3"/>
+      <text x="115" y="136" text-anchor="middle" font-size="12.5" font-weight="600">Base de données</text>
+      <text x="115" y="154" text-anchor="middle" font-size="11" fill="#6b6870">articles, pages, champs</text>
+      <rect x="20" y="188" width="190" height="56" rx="8" fill="#7b4bb3"/>
+      <text x="115" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fff">Thème (PHP)</text>
+      <text x="115" y="230" text-anchor="middle" font-size="11" fill="#eadff7">fabrique le HTML</text>
+      <line x1="115" y1="92" x2="115" y2="110" stroke="#7b4bb3" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="115" y1="168" x2="115" y2="186" stroke="#7b4bb3" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="115" y="272" text-anchor="middle" font-size="11.5" fill="#1d1b20">tout est dans le même logiciel</text>
+      <!-- Framework -->
+      <text x="360" y="22" text-anchor="middle" font-weight="700" font-size="15" fill="#1d1b20">Framework</text>
+      <rect x="265" y="36" width="190" height="56" rx="8" fill="#fff" stroke="#b9a6d3" stroke-dasharray="5 4"/>
+      <text x="360" y="60" text-anchor="middle" font-size="12.5" font-weight="600">Admin ?</text>
+      <text x="360" y="78" text-anchor="middle" font-size="11" fill="#6b6870">à construire… ou absente</text>
+      <rect x="265" y="112" width="190" height="56" rx="8" fill="#fff" stroke="#b9a6d3" stroke-dasharray="5 4"/>
+      <text x="360" y="136" text-anchor="middle" font-size="12.5" font-weight="600">Données</text>
+      <text x="360" y="154" text-anchor="middle" font-size="11" fill="#6b6870">fichiers, BDD, API : au choix</text>
+      <rect x="265" y="188" width="190" height="56" rx="8" fill="#2b2a2e"/>
+      <text x="360" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fff">Ton code</text>
+      <text x="360" y="230" text-anchor="middle" font-size="11" fill="#cfcad6">routes, composants, rendu</text>
+      <text x="360" y="272" text-anchor="middle" font-size="11.5" fill="#1d1b20">tu assembles chaque brique</text>
+      <!-- Headless -->
+      <text x="605" y="22" text-anchor="middle" font-weight="700" font-size="15" fill="#1d1b20">Headless</text>
+      <rect x="510" y="36" width="190" height="56" rx="8" fill="#efe7f8" stroke="#7b4bb3"/>
+      <text x="605" y="60" text-anchor="middle" font-size="12.5" font-weight="600">CMS = back-office</text>
+      <text x="605" y="78" text-anchor="middle" font-size="11" fill="#6b6870">ex. WordPress</text>
+      <rect x="510" y="112" width="190" height="56" rx="8" fill="#fff" stroke="#7b4bb3"/>
+      <text x="605" y="136" text-anchor="middle" font-size="12.5" font-weight="600">API</text>
+      <text x="605" y="154" text-anchor="middle" font-size="11" fill="#6b6870">le contenu en JSON</text>
+      <rect x="510" y="188" width="190" height="56" rx="8" fill="#2b2a2e"/>
+      <text x="605" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fff">Front en framework</text>
+      <text x="605" y="230" text-anchor="middle" font-size="11" fill="#cfcad6">ex. Nuxt / Vue</text>
+      <line x1="605" y1="92" x2="605" y2="110" stroke="#7b4bb3" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="605" y1="168" x2="605" y2="186" stroke="#7b4bb3" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="605" y="272" text-anchor="middle" font-size="11.5" fill="#1d1b20">le meilleur des deux… à double coût</text>
+    </svg>
+    <figcaption>Trois architectures. Ton rapport de stage est un CMS classique : WordPress + un thème écrit à la main.</figcaption>
+  </figure>
+
+  <h3>Les cas d’usage typiques</h3>
+  <table>
+    <tr><th style="width:22%">Approche</th><th>Quand c’est le bon choix</th><th>Quand ça ne l’est pas</th></tr>
+    <tr><td><strong>CMS</strong><br><span class="small mute">WordPress…</span></td>
+      <td>Site vitrine, blog, portfolio, petit catalogue : <strong>du contenu que le client met à jour lui-même</strong>. Budget limité,
+        besoin d’un back-office connu, nombreux prestataires capables de reprendre le site.</td>
+      <td>Application avec beaucoup de logique métier (réservations complexes, calculs, tableaux de bord), ou site quasi figé
+        où le back-office ne servirait jamais.</td></tr>
+    <tr><td><strong>Framework</strong><br><span class="small mute">Nuxt, Laravel…</span></td>
+      <td><strong>Application web</strong> (ton tableau de bord Nuxt + Supabase), parcours sur mesure, très haute performance, site
+        one-page que le client ne modifie pas, animations poussées.</td>
+      <td>Client qui veut publier seul sans payer un développeur à chaque virgule, si aucun back-office n’est prévu.</td></tr>
+    <tr><td><strong>Headless</strong></td>
+      <td>Contenu éditorial riche <em>et</em> exigence forte de performance ou d’interface ; contenu réutilisé sur plusieurs supports.</td>
+      <td>Petit budget : deux systèmes à héberger, maintenir et sécuriser.</td></tr>
+  </table>
+
+  <h3>La critique, honnêtement</h3>
+  <div class="two">
+    <div class="box"><span class="t">Le CMS</span>
+      <p><strong>Pour :</strong> back-office prêt, éditeur que les clients connaissent, écosystème immense (WordPress fait tourner une très grande
+        part du web), facile à faire reprendre.</p>
+      <p><strong>Contre :</strong> un logiciel généraliste, donc plus lourd que nécessaire ; une <strong>cible privilégiée des pirates</strong> ; des mises à jour
+        à suivre (cœur, extensions, PHP) ; la tentation d’empiler des extensions.</p></div>
+    <div class="box"><span class="t">Le framework</span>
+      <p><strong>Pour :</strong> on n’embarque que ce qui sert, d’où des sites très rapides ; contrôle total du HTML ; moins de surface d’attaque
+        (un site statique n’a parfois même pas de base de données).</p>
+      <p><strong>Contre :</strong> tout est à écrire, admin comprise ; plus cher au départ ; il faut un développeur qui connaît la pile pour faire évoluer le site.</p></div>
+  </div>
+  <p>Etienne a fait les deux. Il construit aujourd’hui surtout en Nuxt, et garde WordPress quand un vrai back-office est utile (en headless pour
+    son site de poésie). Ce que montrent ses articles : ce n’est pas WordPress le problème, c’est <strong>la façon dont on s’en sert</strong>.
+    Un de ses cas : un WordPress de 2020 alourdi par des fonctions inutilisées, dont le domaine a fini piraté.</p>
+</section>
+
+<section class="page-break">
+  <h2>2. Thème « from scratch » ou theme builder ?</h2>
+  <p>Avec WordPress, il y a deux grandes façons de faire le design :</p>
+  <ul>
+    <li><strong>Le theme builder / page builder</strong> (Elementor, Divi, WPBakery… ou un thème « multi-usages » acheté) : on construit les pages
+      en glissant-déposant des blocs dans l’admin.</li>
+    <li><strong>Le thème écrit à la main</strong> (ce que tu fais) : la maquette est intégrée en HTML/CSS, puis découpée en templates PHP.
+      Le client ne modifie <em>que</em> le contenu.</li>
+  </ul>
+  <p>Le glisser-déposer a l’air plus simple. Voici ce qu’il coûte en réalité.</p>
+
+  <h3>Le HTML produit</h3>
+  <div class="two">
+    <div><div class="label bad">Page builder (typique)</div>
+<pre><span class="bad">&lt;div class="elementor-section elementor-top-section"&gt;
+ &lt;div class="elementor-container elementor-column-gap-default"&gt;
+  &lt;div class="elementor-column elementor-col-100"&gt;
+   &lt;div class="elementor-widget-wrap"&gt;
+    &lt;div class="elementor-element elementor-widget-heading"&gt;
+     &lt;div class="elementor-widget-container"&gt;
+      &lt;h2 class="elementor-heading-title"&gt;
+        Mes projets
+      &lt;/h2&gt;
+     &lt;/div&gt;
+    &lt;/div&gt;
+   &lt;/div&gt;
+  &lt;/div&gt;
+ &lt;/div&gt;
+&lt;/div&gt;</span>
+<span class="c">+ des feuilles CSS et JS chargées sur toutes les pages,
+  même pour les blocs qui n'y sont pas</span></pre></div>
+    <div><div class="label good">Thème écrit à la main</div>
+<pre><span class="k">&lt;section</span> class="container py-5"<span class="k">&gt;</span>
+  <span class="k">&lt;h2</span> class="display-6 fw-bold"<span class="k">&gt;</span>
+    Mes projets
+  <span class="k">&lt;/h2&gt;</span>
+<span class="k">&lt;/section&gt;</span>
+
+<span class="c">Le HTML dit ce qu'est le contenu
+(une section, un titre), Bootstrap fait
+la mise en page, et on ne charge
+que le CSS dont on a besoin.</span></pre></div>
+  </div>
+  <p>Six <code>div</code> imbriqués pour afficher un titre. Multiplie par chaque bloc de chaque page : c’est ce qu’on appelle de la
+    <em>« div soup »</em>. Les conséquences sont concrètes :</p>
+  <table>
+    <tr><th style="width:24%">Critère</th><th>Page builder + extensions</th><th>Thème sur mesure</th></tr>
+    <tr><td><strong>Performance</strong></td><td>DOM énorme, CSS/JS chargés partout, scores Core Web Vitals souvent mauvais sur mobile.</td><td>Seul le nécessaire est chargé : c’est la mesure qui en témoigne (Lighthouse).</td></tr>
+    <tr><td><strong>Accessibilité</strong></td><td>Structure des titres et des landmarks au hasard des blocs ; dépend du soin de chaque widget.</td><td>Tu maîtrises <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>, les titres, les <code>aria-*</code>.</td></tr>
+    <tr><td><strong>Le client</strong></td><td>Peut tout déplacer, donc <strong>tout casser</strong> : une marge, une couleur, un bloc supprimé par erreur.</td><td>Modifie le contenu dans des champs prévus pour ça ; le design reste celui qui a été validé.</td></tr>
+    <tr><td><strong>Maintenance</strong></td><td>Dépendance à l’éditeur du builder (licence, mises à jour, abandon possible). Changer de builder = refaire le site.</td><td>Du code standard WordPress, documenté, versionné, que n’importe quel développeur WordPress peut reprendre.</td></tr>
+    <tr><td><strong>Sécurité</strong></td><td>Chaque extension ajoute du code que tu n’as pas écrit et qu’il faut mettre à jour.</td><td>Peu d’extensions, choisies (ici : Classic Editor et ACF).</td></tr>
+  </table>
+
+  <h3>Le piège des « tonnes d’extensions »</h3>
+  <figure>
+    <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <rect x="280" y="80" width="160" height="60" rx="10" fill="#2b2a2e"/>
+      <text x="360" y="107" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">Le site</text>
+      <text x="360" y="126" text-anchor="middle" fill="#cfcad6" font-size="11">WordPress</text>
+      <g font-size="11.5" text-anchor="middle">
+        <g stroke="#b03a3a" stroke-width="1.5" stroke-dasharray="4 3"><line x1="280" y1="95" x2="170" y2="40"/><line x1="280" y1="110" x2="150" y2="110"/><line x1="280" y1="125" x2="170" y2="182"/><line x1="440" y1="95" x2="550" y2="40"/><line x1="440" y1="110" x2="570" y2="110"/><line x1="440" y1="125" x2="550" y2="182"/></g>
+        <rect x="70" y="20" width="110" height="36" rx="6" fill="#fdf0f0" stroke="#b03a3a"/><text x="125" y="43">Page builder</text>
+        <rect x="40" y="92" width="110" height="36" rx="6" fill="#fdf0f0" stroke="#b03a3a"/><text x="95" y="115">Slider</text>
+        <rect x="70" y="166" width="110" height="36" rx="6" fill="#fdf0f0" stroke="#b03a3a"/><text x="125" y="189">Formulaires</text>
+        <rect x="540" y="20" width="110" height="36" rx="6" fill="#fdf0f0" stroke="#b03a3a"/><text x="595" y="43">Cache</text>
+        <rect x="570" y="92" width="120" height="36" rx="6" fill="#fdf0f0" stroke="#b03a3a"/><text x="630" y="115">Optimiseur</text>
+        <rect x="540" y="166" width="110" height="36" rx="6" fill="#fdf0f0" stroke="#b03a3a"/><text x="595" y="189">Sécurité</text>
+      </g>
+      <text x="360" y="200" text-anchor="middle" font-size="11.5" fill="#6b6870">chaque lien = du code tiers, une mise à jour, une faille possible, un conflit possible</text>
+    </svg>
+    <figcaption>Le cercle vicieux : le builder alourdit le site, on ajoute un plugin de cache, puis un « optimiseur »… pour réparer ce qu’on a ajouté.</figcaption>
+  </figure>
+  <p>Les bases de vulnérabilités WordPress (WPScan, Patchstack) le répètent chaque année : <strong>l’immense majorité des failles vient des extensions</strong>,
+    pas du cœur de WordPress. Avant d’installer une extension, pose-toi trois questions :</p>
+  <ol>
+    <li>Est-ce que <strong>quelques lignes dans le thème</strong> font la même chose ? (Ton formulaire de contact : environ 80 lignes dans <code>inc/contact.php</code>, au lieu d’une extension de formulaires.)</li>
+    <li>Est-elle <strong>maintenue</strong> (dernière mise à jour, nombre d’installations, compatibilité avec ta version de WordPress) ?</li>
+    <li>Que se passe-t-il <strong>si je la désactive</strong> ? Si le site devient une page blanche, la dépendance est trop forte (c’est pour ça que le thème lit ACF via <code>wp_stage_field()</code>, qui ne plante pas sans ACF).</li>
+  </ol>
+
+  <h2>3. « Full administrable » à la livraison</h2>
+  <p>Un site livré à un client vit sans toi. Le client doit pouvoir <strong>tout mettre à jour seul</strong> (textes, images, articles, projets, menus)
+    <strong>sans pouvoir casser le design</strong>. C’est exactement l’objectif de la correction : dans ta version, tout le contenu était écrit en dur dans
+    <code>front-page.php</code>. Pour changer une phrase, il fallait ouvrir le code.</p>
+  <figure>
+    <svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <rect x="10" y="10" width="330" height="180" rx="12" fill="#2b2a2e"/>
+      <text x="175" y="40" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">La développeuse fixe</text>
+      <g fill="#e7e2ee" font-size="12.5"><text x="40" y="72">• la structure HTML et les templates</text><text x="40" y="98">• le design (Bootstrap, Sass, theme.css)</text><text x="40" y="124">• les types de contenu (CPT) et les champs (ACF)</text><text x="40" y="150">• les règles : ce qui est obligatoire, masqué si vide…</text></g>
+      <text x="175" y="178" text-anchor="middle" fill="#a99fbb" font-size="11">dans le code, versionné</text>
+      <rect x="380" y="10" width="330" height="180" rx="12" fill="#efe7f8" stroke="#7b4bb3"/>
+      <text x="545" y="40" text-anchor="middle" fill="#1d1b20" font-weight="700" font-size="15">La cliente modifie</text>
+      <g fill="#2b2a2e" font-size="12.5"><text x="410" y="72">• les textes, dans des champs nommés</text><text x="410" y="98">• les images (image mise en avant, galerie)</text><text x="410" y="124">• les articles, les projets, les catégories</text><text x="410" y="150">• les menus (Apparence > Menus)</text></g>
+      <text x="545" y="178" text-anchor="middle" fill="#6b6870" font-size="11">dans l’admin, sans toucher au code</text>
+      <path d="M342 100 h34" stroke="#7b4bb3" stroke-width="3"/><path d="M370 92 l10 8 l-10 8" fill="none" stroke="#7b4bb3" stroke-width="3"/>
+    </svg>
+    <figcaption>Le partage des rôles. Le design est validé une fois ; le contenu, lui, change tout le temps.</figcaption>
+  </figure>
+  <p>Un site vraiment administrable, c’est aussi : des libellés et des <em>instructions</em> clairs sur chaque champ ACF, des blocs qui se masquent quand
+    ils sont vides, une <strong>prise en main</strong> (Etienne livre une vidéo filmée), et une <strong>maintenance</strong> prévue (mises à jour, sauvegardes).
+    Et le client doit être <strong>propriétaire</strong> de son site : code remis, hébergement à son nom, pas de location d’une plateforme fermée.</p>
+
+  <div class="notes" style="--h:46mm"><div class="t">Mes notes — introduction</div>
+    <div class="q">Pour ton rapport de stage, le CMS était-il le bon choix ? Et pour le tableau de bord Nuxt du stage ? Justifie en deux ou trois phrases chacun.</div>
+    <div class="lines"></div></div>
+</section>
+
+<section class="page-break">
+  <h2>4. Pour aller plus loin</h2>
+  <h3>Sur etienneleriche.com</h3>
+  <ul class="res">
+    <li><a href="https://etienneleriche.com/blog/rebranding-vs-refonte">Rebranding vs Refonte</a>
+      <span class="d">Les outils propriétaires (Webflow, Framer) et le verrouillage, face à un WordPress sur mesure sur une base ouverte.</span></li>
+    <li><a href="https://etienneleriche.com/blog/site-ne-reflete-pas-qualite">Votre site ne reflète pas la qualité de vos services ?</a>
+      <span class="d">Cas réel : un WordPress custom alourdi de fonctions inutilisées, domaine piraté, refait en Nuxt (premier affichage à 0,4 s).</span></li>
+    <li><a href="https://etienneleriche.com/blog/convertir-visiteurs-clients">Pourquoi votre site ne convertit pas</a>
+      <span class="d">Hiérarchie, appels à l’action, formulaires, lenteur : ce qui fait fuir les visiteurs.</span></li>
+    <li><a href="https://etienneleriche.com/blog/bilan-2026">Bilan 2026</a>
+      <span class="d">Mesures Lighthouse avant/après des refontes : accessibilité à 100, LCP visé sous 1,5 s en 4G.</span></li>
+    <li><a href="https://etienneleriche.com/case-studies/leriche-poesie">Leriche Poésie : un écrin headless</a>
+      <span class="d">WordPress (custom post types) en back-office, Nuxt 4 devant, reconstruction automatique à chaque publication.</span></li>
+    <li><a href="https://etienneleriche.com/case-studies/ceraform">Ceraform</a>
+      <span class="d">Refonte mesurée : LCP mobile de 6,8 s à 1,8 s, accessibilité de 81 à 100.</span></li>
+    <li><a href="https://etienneleriche.com/blog/le-brief-du-garagiste">On ne dit pas au garagiste quelle clé prendre</a>
+      <span class="d">Le processus avec un client : le client décide du quoi, le designer du comment.</span></li>
+    <li><a href="https://etienneleriche.com/creation-site-internet">Création de site internet</a>
+      <span class="d">Comment Etienne livre un site : design sur mesure, code écrit à la main, administration optionnelle, prise en main filmée.</span></li>
+  </ul>
+  <h3>Références générales</h3>
+  <ul class="res">
+    <li><a href="https://developer.wordpress.org/themes/">WordPress Theme Handbook</a><span class="d">La documentation officielle des thèmes : ta référence n° 1.</span></li>
+    <li><a href="https://developer.wordpress.org/rest-api/">WordPress REST API Handbook</a><span class="d">Ce qui rend le headless possible.</span></li>
+    <li><a href="https://web.dev/articles/vitals">web.dev : Core Web Vitals</a><span class="d">LCP, INP, CLS : comment Google mesure l’expérience d’une page.</span></li>
+    <li><a href="https://developer.chrome.com/docs/lighthouse/overview">Lighthouse</a><span class="d">L’outil d’audit intégré à Chrome (F12 > Lighthouse).</span></li>
+    <li><a href="https://accessibilite.numerique.gouv.fr/">RGAA</a><span class="d">Le référentiel français d’accessibilité.</span></li>
+    <li><a href="https://wpscan.com/">WPScan</a> et <a href="https://patchstack.com/">Patchstack</a><span class="d">Bases de vulnérabilités WordPress : regarde d’où viennent les failles.</span></li>
+    <li><a href="https://developer.mozilla.org/fr/docs/Learn_web_development">MDN : apprendre le développement web</a><span class="d">HTML, CSS, JS et accessibilité, en français.</span></li>
+    <li><a href="https://nuxt.com/docs">Nuxt</a> · <a href="https://laravel.com/docs">Laravel</a><span class="d">Deux frameworks, pour voir à quoi ressemble « tout écrire soi-même ».</span></li>
+  </ul>
+</section>
+
+<!-- ============================ ÉTAT DE DÉPART ============================ -->
+<section class="page-break">
+  <h1>Ton point de départ</h1>
+  <p class="lead">Ta sauvegarde du 9 décembre. C’est une bonne première étape : la maquette est là, le CSS compilé est chargé, et tu avais déjà
+    <code>wp_head()</code>, <code>wp_footer()</code>, <code>get_header()</code> et <code>get_footer()</code>. Mais c’était encore
+    <strong>un site statique rangé dans un dossier de thème</strong>, pas encore un thème WordPress.</p>
+  <table>
+    <tr><th style="width:34%">Dans ta version</th><th>Conséquence</th></tr>
+    <tr><td><code>style.css</code> : seulement <code>Theme Name</code></td><td>Pas de version (donc pas de vidage du cache CSS), ni auteur, ni description.</td></tr>
+    <tr><td>Fonctions <code>montheme_register_assets</code>, <code>my_theme_support</code> ; handles <code>'My style'</code>, <code>'My JS'</code></td><td>Noms génériques, risque de conflit avec une extension ; espaces dans les identifiants.</td></tr>
+    <tr><td><code>&lt;title&gt;</code> et meta description écrits en dur dans <code>header.php</code></td><td>Le même titre sur toutes les pages (mauvais pour le SEO et l’accessibilité).</td></tr>
+    <tr><td>Liens vers <code>index.html</code>, <code>a-propos.html</code>…</td><td>Des liens morts : ces fichiers n’existent pas dans WordPress.</td></tr>
+    <tr><td>Menu écrit en dur</td><td>Impossible de le modifier depuis l’admin.</td></tr>
+    <tr><td><code>index.php</code> et <code>home.php</code> vides</td><td>Toute page autre que l’accueil s’affiche blanche.</td></tr>
+    <tr><td>Tout le contenu dans <code>front-page.php</code> (près de 900 lignes)</td><td>Rien n’est administrable ; une seule page existe.</td></tr>
+    <tr><td>Pas de <code>body_class()</code>, <code>wp_body_open()</code>, <code>language_attributes()</code></td><td>Les extensions et l’admin bar n’ont pas leurs points d’accroche.</td></tr>
+  </table>
+
+  <h3>Le chemin parcouru</h3>
+  <figure>
+    <svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <line x1="30" y1="60" x2="690" y2="60" stroke="#d9d0e6" stroke-width="6" stroke-linecap="round"/>
+      <g font-size="11" text-anchor="middle">
+        <circle cx="40" cy="60" r="14" fill="#b03a3a"/><text x="40" y="64" fill="#fff" font-weight="700">!</text><text x="40" y="95">Statique</text><text x="40" y="109" fill="#6b6870">ta sauvegarde</text>
+        <circle cx="160" cy="60" r="14" fill="#7b4bb3"/><text x="160" y="64" fill="#fff" font-weight="700">1–4</text><text x="160" y="95">Fondations</text><text x="160" y="109" fill="#6b6870">style, functions,</text><text x="160" y="122" fill="#6b6870">header, menus</text>
+        <circle cx="290" cy="60" r="14" fill="#7b4bb3"/><text x="290" y="64" fill="#fff" font-weight="700">5–7</text><text x="290" y="95">Templates</text><text x="290" y="109" fill="#6b6870">hiérarchie, boucle,</text><text x="290" y="122" fill="#6b6870">échappement</text>
+        <circle cx="420" cy="60" r="14" fill="#7b4bb3"/><text x="420" y="64" fill="#fff" font-weight="700">8–10</text><text x="420" y="95">Contenu</text><text x="420" y="109" fill="#6b6870">CPT, ACF,</text><text x="420" y="122" fill="#6b6870">pages</text>
+        <circle cx="550" cy="60" r="14" fill="#7b4bb3"/><text x="550" y="64" fill="#fff" font-weight="700">11–13</text><text x="550" y="95">Fonctions</text><text x="550" y="109" fill="#6b6870">contact, SEO,</text><text x="550" y="122" fill="#6b6870">démo</text>
+        <circle cx="680" cy="60" r="14" fill="#1f7a4d"/><text x="680" y="64" fill="#fff" font-weight="700">14–16</text><text x="680" y="95">Finitions</text><text x="680" y="109" fill="#6b6870">cover, HTTPS,</text><text x="680" y="122" fill="#6b6870">à toi</text>
+      </g>
+      <text x="360" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1d1b20">Du site statique au thème WordPress administrable</text>
+    </svg>
+  </figure>
+
+  <div class="notes" style="--h:38mm"><div class="t">Mes notes — mon point de départ</div>
+    <div class="q">Relis le tableau. Lesquels de ces problèmes avais-tu repérés toi-même ? Lesquels te surprennent ?</div>
+    <div class="lines"></div></div>
+</section>
+
+<!-- ============================ ÉTAPES ============================ -->
+
+<section class="step">
+  <div class="step-head"><div class="step-num">0</div><h2>Récupérer le thème et préparer le site</h2></div>
+  <div class="facts"><b>Objectif</b><span>Avoir le thème corrigé sur ton site Local, à côté de ta version (qu’on garde intacte), avec les extensions et du contenu.</span>
+    <b>Il te faut</b><span>Local ouvert et ton site démarré ; une connexion Internet (pas besoin de compte GitHub : le dépôt est public)</span></div>
+
+  <h4>A · Sauvegarder ton site actuel</h4>
+  <ol>
+    <li>Dans Local, clic droit sur ton site > <strong>Export</strong>. Enregistre le <code>.zip</code> dans un dossier que tu retrouveras.</li>
+    <li>C’est ta roue de secours : si quelque chose casse, tu pourras réimporter ce fichier (glisser le <code>.zip</code> dans la fenêtre de Local).</li>
+  </ol>
+
+  <h4>B · Télécharger le thème depuis GitHub et le copier dans le site</h4>
+  <ol>
+    <li>Va sur <a href="https://github.com/El-Cassegrain/correction-theme-wp-stage">github.com/El-Cassegrain/correction-theme-wp-stage</a>.</li>
+    <li>Clique sur le bouton vert <strong>&lt;&gt; Code</strong>, puis sur <strong>Download ZIP</strong>.</li>
+    <li>Dans tes Téléchargements : clic droit sur <code>correction-theme-wp-stage-main.zip</code> > <strong>Extraire tout…</strong></li>
+    <li>Tu obtiens un dossier <code>correction-theme-wp-stage-main</code> (parfois dans un dossier du même nom : prends celui qui contient directement <code>style.css</code>).
+      <strong>Renomme-le</strong> <code>wp-stage-correction</code>. Ce nom compte : il sert dans les commandes de l’étape E.</li>
+    <li>Dans Local, sélectionne ton site, puis clique sur <strong>Go to site folder</strong> (sous le nom du site). L’explorateur s’ouvre.</li>
+    <li>Descends dans <code>app</code> > <code>public</code> > <code>wp-content</code> > <code>themes</code>, et colle-y le dossier <code>wp-stage-correction</code>.</li>
+  </ol>
+  <div class="box"><span class="t">Pourquoi un nouveau dossier ?</span>
+    Ton thème à toi reste dans son dossier, intact. Tu pourras passer de l’un à l’autre dans Apparence > Thèmes, et comparer les fichiers.
+    Un thème WordPress, c’est juste un dossier dans <code>wp-content/themes/</code> qui contient au minimum <code>style.css</code> et <code>index.php</code>.</div>
+  <p class="small mute">Plus tard, quand tu auras appris Git : <code>git clone https://github.com/El-Cassegrain/correction-theme-wp-stage.git wp-stage-correction</code>
+    dans le dossier <code>themes</code> fait la même chose, et permet de récupérer les mises à jour avec <code>git pull</code>.</p>
+
+  <h4>C · Installer les extensions</h4>
+  <ol>
+    <li>Ouvre l’admin de ton site (Local > <strong>WP Admin</strong>).</li>
+    <li>Menu <strong>Extensions</strong> > <strong>Ajouter une extension</strong>.</li>
+    <li>Dans le champ de recherche en haut à droite, tape <strong>Advanced Custom Fields</strong>. Choisis celle dont l’auteur est <strong>WP Engine</strong>
+      (icône verte « ACF »), clique sur <strong>Installer maintenant</strong>, attends, puis sur <strong>Activer</strong>.</li>
+    <li>Même chose avec <strong>Classic Editor</strong> (auteur : <em>WordPress Contributors</em>).</li>
+    <li>Même chose avec <strong>Query Monitor</strong> : il sert à débugger (il ajoute un menu dans la barre noire d’admin).</li>
+  </ol>
+  <p>On utilise la version <strong>gratuite</strong> d’ACF : si une doc ou une vidéo parle d’ACF <em>PRO</em> (répéteur, blocs…), ça ne s’applique pas ici.</p>
+
+  <h4>D · Activer le thème</h4>
+  <ol>
+    <li><strong>Apparence</strong> > <strong>Thèmes</strong> : le thème <em>WP Stage 2026</em> apparaît. Survole-le > <strong>Activer</strong>.</li>
+    <li><strong>Réglages</strong> > <strong>Permaliens</strong> : choisis <em>Titre de la publication</em> et clique sur <strong>Enregistrer les modifications</strong>
+      (indispensable pour que <code>/portfolio/</code> fonctionne, voir étape 8).</li>
+  </ol>
+
+  <h4>E · Remplir le site avec le contenu de démonstration</h4>
+  <ol>
+    <li>Dans Local, clic droit sur ton site > <strong>Open site shell</strong>. Une fenêtre noire s’ouvre.</li>
+    <li>Tape (ou copie) cette commande, puis Entrée :
+<pre>wp eval-file wp-content/themes/wp-stage-correction/tools/demo-content.php</pre></li>
+    <li>Puis, pour les photos (connexion Internet nécessaire) :
+<pre>wp eval-file wp-content/themes/wp-stage-correction/tools/demo-images.php</pre></li>
+    <li>Recharge le site : pages, journal, portfolio et menus sont remplis. L’étape 13 explique ce que font ces scripts.</li>
+  </ol>
+  <div class="box warn"><span class="t">Attention</span>Ces scripts créent des pages, articles et projets <strong>dans le site où tu les lances</strong>. Fais-le sur ton site de stage en local, après l’export de l’étape A, jamais sur un site en ligne.</div>
+
+  <h4>F · Activer le mode debug</h4>
+  <p>Dans le dossier du site (<em>Go to site folder</em>), ouvre <code>app/public/wp-config.php</code> avec VS Code, cherche <code>WP_DEBUG</code> et remplace la ligne par :</p>
+<pre><span class="k">define</span>( <span class="s">'WP_DEBUG'</span>, true );
+<span class="k">define</span>( <span class="s">'WP_DEBUG_LOG'</span>, true );      <span class="c">// les erreurs vont dans wp-content/debug.log</span>
+<span class="k">define</span>( <span class="s">'WP_DEBUG_DISPLAY'</span>, true );  <span class="c">// et s'affichent dans la page</span></pre>
+  <h4>Pourquoi</h4>
+  <p>Sans <code>WP_DEBUG</code>, une erreur PHP donne une page blanche ou « Il y a eu une erreur critique ». Avec, tu obtiens <strong>le fichier et la ligne</strong>.
+    C’est la différence entre chercher pendant une heure et corriger en une minute.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/advanced-administration/debug/debug-wordpress/">Debugging in WordPress</a></li>
+    <li><a href="https://localwp.com/help-docs/">Documentation de Local</a> (export, site shell, SSL)</li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>J’ai exporté mon site (fichier <code>.zip</code>).</li><li>Le dossier <code>wp-stage-correction</code> est dans <code>wp-content/themes/</code> et contient directement <code>style.css</code>.</li><li>Classic Editor, ACF et Query Monitor sont actifs.</li><li>Le thème <em>WP Stage 2026</em> est activé, les permaliens enregistrés.</li><li>Le site est rempli (journal, portfolio, menus).</li><li>Une faute volontaire (un <code>;</code> retiré) affiche bien un message avec le fichier et la ligne. Je la corrige.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Où se trouve un thème sur le disque ? À quoi sert chacune des trois lignes WP_DEBUG ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">1</div><h2>La carte d’identité : style.css</h2></div>
+  <div class="facts"><b>Objectif</b><span>Que WordPress reconnaisse et décrive correctement le thème.</span>
+    <b>Avant</b><span><code>/* Theme Name: WP Stage Elisa */</code></span>
+    <b>Fichiers</b><span><code>style.css</code></span></div>
+  <h4>Ce qu’on fait</h4>
+  <p>On complète l’en-tête. Le fichier ne contient <strong>aucun style</strong> : le CSS est compilé à part (<code>assets/css/main.css</code>).</p>
+<pre><span class="c">/*
+Theme Name:        WP Stage 2026
+Description:       Rapport de stage interactif d'Elisa Bouchouieff…
+Author:            …
+Version:           1.0.0
+Requires at least: 6.0
+Requires PHP:      8.0
+Text Domain:       wp-stage
+*/</span></pre>
+  <h4>Pourquoi</h4>
+  <ul>
+    <li><code>Version</code> est réutilisée pour charger le CSS et le JS (<code>main.css?ver=1.0.0</code>) : l’augmenter <strong>force les navigateurs à recharger</strong> les fichiers.</li>
+    <li><code>Requires PHP</code> empêche d’activer le thème sur un serveur trop ancien, au lieu de le casser.</li>
+    <li>Ajoute aussi un <code>screenshot.png</code> (1200 × 900) : c’est la vignette dans Apparence > Thèmes.</li>
+  </ul>
+  <div class="docs"><span class="t">Doc à lire</span><ul><li><a href="https://developer.wordpress.org/themes/basics/main-stylesheet-style-css/">Main Stylesheet (style.css)</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Apparence > Thèmes affiche le nom, la description et la version.</li><li>Dans le code source d’une page, <code>main.css</code> est suivi de <code>?ver=1.0.0</code>.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Pourquoi le numéro de version peut-il régler un « mon CSS ne se met pas à jour » ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">2</div><h2>functions.php et le dossier inc/</h2></div>
+  <div class="facts"><b>Objectif</b><span>Un point d’entrée court, et chaque responsabilité dans son fichier.</span>
+    <b>Avant</b><span>Deux fonctions génériques (<code>montheme_…</code>, <code>my_theme_…</code>), handles avec espaces.</span>
+    <b>Fichiers</b><span><code>functions.php</code>, <code>inc/setup.php</code> (et les autres fichiers de <code>inc/</code>)</span></div>
+  <h4>Ce qu’on fait</h4>
+  <div class="two">
+    <div><div class="label bad">Avant</div>
+<pre><span class="k">function</span> montheme_register_assets(){
+  wp_enqueue_style(<span class="bad">'My style'</span>,
+    get_template_directory_uri()
+    . '/assets/css/main.css', []);
+  wp_enqueue_script(<span class="bad">'bootstrap bundle'</span>,
+    … '/src/js/bootstrap.bundle.min.js',
+    [], <span class="bad">null</span>, true);
+  wp_enqueue_script(<span class="bad">'My JS'</span>, …);
+}</pre></div>
+    <div><div class="label good">Après (inc/setup.php)</div>
+<pre><span class="k">function</span> wp_stage_assets() {
+  $version = wp_get_theme()->get( 'Version' );
+  wp_enqueue_style( <span class="s">'wp-stage'</span>,
+    get_theme_file_uri( 'assets/css/main.css' ),
+    [], $version );
+  wp_enqueue_script( <span class="s">'bootstrap'</span>, …,
+    [], '5.3.9', [ 'in_footer' => true ] );
+  wp_enqueue_script( <span class="s">'wp-stage'</span>, …,
+    [ <span class="s">'bootstrap'</span> ], $version, … );
+}</pre></div>
+  </div>
+  <p><code>functions.php</code> ne fait plus que charger les fichiers de <code>inc/</code>, avec <code>require_once</code> :</p>
+<pre><span class="k">foreach</span> ( [ 'setup', 'post-types', 'class-wp-bootstrap-navwalker', 'menus', 'template-tags', 'acf-fields', 'contact' ] <span class="k">as</span> $wp_stage_file ) {
+	<span class="k">require_once</span> get_template_directory() . '/inc/' . $wp_stage_file . '.php';
+}</pre>
+  <h4>Pourquoi</h4>
+  <ul>
+    <li><strong>Préfixe <code>wp_stage_</code></strong> : toutes les extensions partagent le même espace de noms PHP. Deux fonctions du même nom = erreur fatale.</li>
+    <li><strong>Handles simples</strong> (<code>wp-stage</code>) : ils servent d’identifiant, par exemple pour déclarer une <strong>dépendance</strong>
+      (<code>[ 'bootstrap' ]</code> garantit que Bootstrap est chargé avant <code>main.js</code>).</li>
+    <li><strong>Version</strong> au lieu de <code>null</code> : vidage du cache (étape 1).</li>
+    <li><strong><code>require_once</code></strong> : un fichier manquant arrête tout (on le voit tout de suite), et aucun fichier n’est chargé deux fois.</li>
+    <li>On retire aussi les styles Gutenberg et les emojis, inutiles avec l’éditeur classique et Bootstrap.</li>
+  </ul>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/themes/basics/theme-functions/">Theme Functions (functions.php)</a></li>
+    <li><a href="https://developer.wordpress.org/themes/basics/including-css-javascript/">Including CSS &amp; JavaScript</a></li>
+    <li><a href="https://developer.wordpress.org/reference/functions/wp_enqueue_script/">wp_enqueue_script()</a> · <a href="https://developer.wordpress.org/plugins/hooks/">Hooks : actions et filtres</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Dans le code source : <code>main.css</code>, puis en bas <code>bootstrap.bundle.min.js</code> <em>avant</em> <code>main.js</code>.</li><li>Je sais expliquer la différence entre <code>include</code>, <code>require</code> et <code>require_once</code> (README § 3).</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Qu’est-ce qu’un hook ? Explique <code>add_action( 'wp_enqueue_scripts', 'wp_stage_assets' )</code> avec tes mots.</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">3</div><h2>header.php et footer.php</h2></div>
+  <div class="facts"><b>Objectif</b><span>Un haut et un bas de page communs, qui laissent WordPress et les extensions faire leur travail.</span>
+    <b>Avant</b><span><code>&lt;title&gt;</code> en dur, <code>&lt;body&gt;</code> nu, liens <code>.html</code>, chemins relatifs vers le favicon.</span>
+    <b>Fichiers</b><span><code>header.php</code>, <code>footer.php</code>, <code>inc/setup.php</code></span></div>
+  <h4>Ce qu’on fait</h4>
+<pre>&lt;html <span class="k">&lt;?php language_attributes(); ?&gt;</span>&gt;          <span class="c">← lang="fr-FR", d'après Réglages > Général</span>
+&lt;meta charset="<span class="k">&lt;?php bloginfo( 'charset' ); ?&gt;</span>"&gt;
+&lt;link rel="icon" href="<span class="k">&lt;?php echo esc_url( get_theme_file_uri( 'assets/favicon/favicon.svg' ) ); ?&gt;</span>"&gt;
+<span class="k">&lt;?php wp_head(); ?&gt;</span>                              <span class="c">← &lt;title&gt;, CSS, meta : AVANT &lt;/head&gt;</span>
+&lt;body <span class="k">&lt;?php body_class(); ?&gt;</span>&gt;                <span class="c">← classes : single, page-template-…, logged-in</span>
+<span class="k">&lt;?php wp_body_open(); ?&gt;</span>
+&lt;a class="visually-hidden-focusable …" href="#contenu"&gt;Aller au contenu&lt;/a&gt;</pre>
+  <ul>
+    <li><strong>On supprime le <code>&lt;title&gt;</code> écrit à la main</strong> et on déclare <code>add_theme_support( 'title-tag' )</code> : WordPress écrit un titre différent pour chaque page.</li>
+    <li>Le logo SVG passe dans <code>template-parts/svg/logo.php</code>, appelé par <code>get_template_part()</code> (header plus lisible).</li>
+    <li><code>footer.php</code> se termine par la modale de contact, <code>&lt;?php wp_footer(); ?&gt;</code>, puis <code>&lt;/body&gt;&lt;/html&gt;</code>.</li>
+  </ul>
+  <h4>Pourquoi</h4>
+  <p>Un chemin relatif comme <code>favicon.svg</code> est résolu par rapport à l’<em>URL de la page</em> : il marche sur l’accueil, et casse sur
+    <code>/portfolio/tableau-de-bord/</code>. <code>get_theme_file_uri()</code> donne toujours l’adresse complète du fichier dans le thème.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/themes/basics/template-files/">Template Files</a> (section <em>Template partials</em>)</li>
+    <li><a href="https://developer.wordpress.org/reference/functions/add_theme_support/#title-tag">add_theme_support( 'title-tag' )</a> · <a href="https://developer.wordpress.org/reference/functions/body_class/">body_class()</a> · <a href="https://developer.wordpress.org/reference/functions/wp_body_open/">wp_body_open()</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>L’onglet du navigateur affiche un titre différent sur l’accueil, un article et le portfolio.</li><li>Connectée, la barre d’admin noire apparaît en haut.</li><li>Le favicon s’affiche aussi sur une page profonde (un projet).</li><li>Tab au chargement : le lien « Aller au contenu » apparaît.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Que se passerait-il si on oubliait <code>wp_head()</code> ? Et <code>wp_footer()</code> ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">4</div><h2>Des menus administrables</h2></div>
+  <div class="facts"><b>Objectif</b><span>Gérer les menus du header et du footer dans Apparence > Menus.</span>
+    <b>Avant</b><span><code>&lt;li&gt;&lt;a href="a-propos.html"&gt;</code> écrits en dur.</span>
+    <b>Fichiers</b><span><code>inc/setup.php</code>, <code>header.php</code>, <code>footer.php</code>, <code>inc/menus.php</code>, <code>inc/class-wp-bootstrap-navwalker.php</code></span></div>
+  <h4>Ce qu’on fait</h4>
+<pre><span class="c">// 1. Déclarer les emplacements (inc/setup.php)</span>
+register_nav_menus( [ 'principal' => 'Menu principal', 'footer' => 'Menu du footer' ] );
+
+<span class="c">// 2. Afficher le menu à l'emplacement (header.php)</span>
+wp_nav_menu( [
+	'theme_location' => 'principal',
+	'container'      => false,
+	'menu_class'     => 'navbar-nav nav-underline text-uppercase mx-auto my-3 my-lg-0',
+	'depth'          => 2,
+	'walker'         => new WP_Bootstrap_Navwalker(),   <span class="c">// sous-menus en dropdown Bootstrap</span>
+] );</pre>
+  <p>Puis, dans l’admin : Apparence > Menus, créer « Principal » et « Footer » et les affecter aux emplacements.
+    <code>inc/menus.php</code> ajoute les classes Bootstrap (<code>nav-item</code>, <code>nav-link</code>, <code>active</code>) grâce à deux <strong>filtres</strong>.</p>
+  <h4>Pourquoi</h4>
+  <p>Un lien vers une page WordPress est mis à jour tout seul si on change le slug de la page. La cliente peut ajouter une page au menu sans toi.
+    Un <em>walker</em> est une classe qui décide du HTML de chaque élément du menu : celui de Bootstrap produit le balisage des dropdowns.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/themes/functionality/navigation-menus/">Navigation Menus</a> · <a href="https://developer.wordpress.org/reference/functions/wp_nav_menu/">wp_nav_menu()</a></li>
+    <li><a href="https://developer.wordpress.org/reference/hooks/nav_menu_css_class/">Filtre nav_menu_css_class</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>J’ajoute une page au menu dans l’admin : elle apparaît sur le site, au bon style.</li><li>Sur la page courante, l’élément du menu est marqué actif.</li><li>Plus aucun lien <code>.html</code> dans le code source.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Quelle différence entre un <em>emplacement</em> de menu et un <em>menu</em> ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">5</div><h2>La hiérarchie des templates</h2></div>
+  <div class="facts"><b>Objectif</b><span>Un fichier par type de page, choisi automatiquement par WordPress.</span>
+    <b>Avant</b><span><code>front-page.php</code> seul ; <code>index.php</code> et <code>home.php</code> vides.</span>
+    <b>Fichiers</b><span><code>index.php</code>, <code>front-page.php</code>, <code>home.php</code>, <code>single.php</code>, <code>page.php</code>, <code>archive.php</code>, <code>404.php</code>…</span></div>
+  <h4>Le principe</h4>
+  <p>Pour chaque URL, WordPress essaie une liste de noms de fichiers, <strong>du plus précis au plus général</strong>, et prend le premier qui existe.
+    <code>index.php</code> est le dernier recours : il <strong>ne doit jamais être vide</strong>.</p>
+  <figure>
+    <svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a93a3"/></marker></defs>
+      <text x="10" y="20" font-size="12.5" font-weight="700">/on-branche-supabase/ (un article)</text>
+      <g font-size="11.5" text-anchor="middle">
+        <rect x="10" y="34" width="210" height="34" rx="6" fill="#fff" stroke="#cfc6db" stroke-dasharray="4 3"/><text x="115" y="55" fill="#9a93a3">single-post-on-branche-supabase.php</text>
+        <rect x="250" y="34" width="120" height="34" rx="6" fill="#fff" stroke="#cfc6db" stroke-dasharray="4 3"/><text x="310" y="55" fill="#9a93a3">single-post.php</text>
+        <rect x="400" y="34" width="110" height="34" rx="6" fill="#7b4bb3"/><text x="455" y="55" fill="#fff" font-weight="700">single.php ✓</text>
+        <rect x="540" y="34" width="80" height="34" rx="6" fill="#fff" stroke="#cfc6db"/><text x="580" y="55" fill="#9a93a3">singular.php</text>
+        <rect x="640" y="34" width="70" height="34" rx="6" fill="#fff" stroke="#cfc6db"/><text x="675" y="55" fill="#9a93a3">index.php</text>
+        <line x1="222" y1="51" x2="247" y2="51" stroke="#9a93a3" stroke-width="1.5" marker-end="url(#ar2)"/><line x1="372" y1="51" x2="397" y2="51" stroke="#9a93a3" stroke-width="1.5" marker-end="url(#ar2)"/>
+      </g>
+      <text x="10" y="102" font-size="12.5" font-weight="700">/portfolio/tableau-de-bord/ (un projet, CPT « projet »)</text>
+      <g font-size="11.5" text-anchor="middle">
+        <rect x="10" y="116" width="230" height="34" rx="6" fill="#fff" stroke="#cfc6db" stroke-dasharray="4 3"/><text x="125" y="137" fill="#9a93a3">single-projet-tableau-de-bord.php</text>
+        <rect x="270" y="116" width="150" height="34" rx="6" fill="#7b4bb3"/><text x="345" y="137" fill="#fff" font-weight="700">single-projet.php ✓</text>
+        <line x1="242" y1="133" x2="267" y2="133" stroke="#9a93a3" stroke-width="1.5" marker-end="url(#ar2)"/>
+        <text x="560" y="137" fill="#6b6870" font-size="11">en pointillés : n’existe pas dans le thème</text>
+      </g>
+    </svg>
+  </figure>
+  <table>
+    <tr><th>URL</th><th>Template utilisé</th></tr>
+    <tr><td><code>/</code></td><td><code>front-page.php</code></td></tr>
+    <tr><td><code>/journal-de-bord/</code> (page des articles)</td><td><code>home.php</code> — ⚠️ « home » n’est <strong>pas</strong> l’accueil</td></tr>
+    <tr><td>un article · une page</td><td><code>single.php</code> · <code>page.php</code></td></tr>
+    <tr><td><code>/portfolio/</code> · un projet</td><td><code>archive-projet.php</code> · <code>single-projet.php</code></td></tr>
+    <tr><td>une catégorie · un type de projet</td><td><code>archive.php</code> · <code>taxonomy-type_projet.php</code></td></tr>
+    <tr><td>introuvable</td><td><code>404.php</code></td></tr>
+  </table>
+  <p>Le README du thème (§ 4) donne le tableau complet, avec les fichiers essayés dans l’ordre.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/themes/basics/template-hierarchy/">Template Hierarchy</a> — <strong>le</strong> schéma à connaître (imprime-le)</li>
+    <li><a href="https://developer.wordpress.org/themes/basics/conditional-tags/">Conditional Tags</a> (<code>is_front_page()</code>, <code>is_home()</code>, <code>is_singular()</code>…)</li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Avec Query Monitor (menu « Template »), je vérifie le fichier utilisé sur chaque type de page.</li><li>Je renomme <code>single-projet.php</code> en <code>projet.php</code> : la page projet change de mise en page. Je remets le nom.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Quel fichier WordPress utilisera pour une catégorie « design » si je crée <code>category-design.php</code> ? Pourquoi ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">6</div><h2>La Boucle et les template parts</h2></div>
+  <div class="facts"><b>Objectif</b><span>Afficher le contenu de la base au lieu du texte écrit en dur, sans copier-coller de HTML.</span>
+    <b>Avant</b><span>Les cartes d’articles et de projets recopiées à la main dans <code>front-page.php</code>.</span>
+    <b>Fichiers</b><span><code>template-parts/card-journal.php</code>, <code>card-projet.php</code>, <code>journal-list.php</code>, <code>gallery-carousel.php</code></span></div>
+  <h4>Ce qu’on fait</h4>
+<pre><span class="k">&lt;?php if ( have_posts() ) : ?&gt;</span>
+	<span class="k">&lt;?php while ( have_posts() ) : the_post(); ?&gt;</span>      <span class="c">← un tour par article</span>
+		<span class="k">&lt;?php get_template_part( 'template-parts/card-journal', null, [ 'heading' =&gt; 'h2' ] ); ?&gt;</span>
+	<span class="k">&lt;?php endwhile; ?&gt;</span>
+	<span class="k">&lt;?php wp_stage_pagination(); ?&gt;</span>
+<span class="k">&lt;?php endif; ?&gt;</span></pre>
+  <p>Dans la carte, <code>the_title()</code>, <code>the_permalink()</code>, <code>the_post_thumbnail()</code> visent automatiquement l’article du tour en cours.
+    Pour une liste <em>secondaire</em> (les 3 « Autres projets »), on fait sa propre requête : <code>new WP_Query( [ 'post_type' =&gt; 'projet', 'posts_per_page' =&gt; 3 ] )</code>,
+    sans oublier <code>wp_reset_postdata()</code> à la fin.</p>
+  <h4>Pourquoi</h4>
+  <p>Une carte écrite une seule fois et utilisée sur l’accueil, le journal et les catégories : une correction s’applique partout. Et chaque nouvel article
+    publié dans l’admin apparaît tout seul.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/themes/basics/the-loop/">The Loop</a> · <a href="https://developer.wordpress.org/reference/functions/get_template_part/">get_template_part()</a> (paramètre <code>$args</code>)</li>
+    <li><a href="https://developer.wordpress.org/reference/classes/wp_query/">WP_Query</a> · <a href="https://developer.wordpress.org/reference/functions/wp_reset_postdata/">wp_reset_postdata()</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Je publie un article de test : il apparaît sur l’accueil et dans le journal.</li><li>Je retire temporairement <code>wp_reset_postdata()</code> d’un template, j’observe ce qui casse, je le remets.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Différence entre <code>the_title()</code> et <code>get_the_title()</code> ? Entre la boucle principale et une <code>WP_Query</code> ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">7</div><h2>Fonctions d’affichage et échappement</h2></div>
+  <div class="facts"><b>Objectif</b><span>Ne pas répéter les mêmes 10 lignes partout, et ne jamais afficher une donnée brute.</span>
+    <b>Fichiers</b><span><code>inc/template-tags.php</code></span></div>
+  <h4>Ce qu’on fait</h4>
+  <p>Les blocs répétés de la maquette deviennent des fonctions : <code>wp_stage_heading()</code> (titre + trait violet), <code>wp_stage_breadcrumb()</code>
+    (fil d’Ariane), <code>wp_stage_date()</code>, <code>wp_stage_badges()</code>, <code>wp_stage_filters()</code>, <code>wp_stage_pagination()</code>,
+    <code>wp_stage_field()</code> (lecture ACF sans planter si ACF est désactivé).</p>
+  <p>Et partout, <strong>on échappe au moment d’afficher</strong> :</p>
+  <table>
+    <tr><th>Fonction</th><th>Pour</th><th>Exemple</th></tr>
+    <tr><td><code>esc_html()</code></td><td>du texte entre deux balises</td><td><code>&lt;p&gt;&lt;?php echo esc_html( $texte ); ?&gt;&lt;/p&gt;</code></td></tr>
+    <tr><td><code>esc_attr()</code></td><td>la valeur d’un attribut</td><td><code>class="&lt;?php echo esc_attr( $classe ); ?&gt;"</code></td></tr>
+    <tr><td><code>esc_url()</code></td><td>un lien, une source d’image</td><td><code>href="&lt;?php echo esc_url( $lien ); ?&gt;"</code></td></tr>
+  </table>
+  <h4>Pourquoi</h4>
+  <p>Une donnée vient de l’admin, d’un formulaire, de la base : elle peut contenir <code>&lt;</code>, des guillemets… ou un script malveillant (faille <em>XSS</em>).
+    Échapper, c’est transformer ces caractères pour qu’ils s’affichent au lieu d’être interprétés.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul><li><a href="https://developer.wordpress.org/apis/security/escaping/">Escaping Data</a> · <a href="https://developer.wordpress.org/apis/security/">Security (vue d’ensemble)</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Je mets <code>&lt;b&gt;test&lt;/b&gt;</code> dans un champ ACF texte : le site affiche les balises en texte, sans mettre en gras.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Choisis trois fonctions de <code>template-tags.php</code> et explique ce que chacune fait.</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">8</div><h2>Le CPT « projet » et sa taxonomie</h2></div>
+  <div class="facts"><b>Objectif</b><span>Un type de contenu dédié au portfolio, séparé du journal de bord.</span>
+    <b>Fichiers</b><span><code>inc/post-types.php</code>, <code>archive-projet.php</code>, <code>single-projet.php</code>, <code>taxonomy-type_projet.php</code></span></div>
+  <h4>Ce qu’on fait</h4>
+<pre>register_post_type( <span class="s">'projet'</span>, [                       <span class="c">// nom technique → noms de fichiers</span>
+	'label'       => 'Projets',
+	'public'      => true,
+	'has_archive' => 'portfolio',                     <span class="c">// liste sur /portfolio/</span>
+	'rewrite'     => [ 'slug' => 'portfolio' ],        <span class="c">// un projet : /portfolio/mon-projet/</span>
+	'menu_icon'   => 'dashicons-portfolio',
+	'supports'    => [ 'title', 'editor', 'thumbnail', 'excerpt' ],
+] );
+register_taxonomy( <span class="s">'type_projet'</span>, <span class="s">'projet'</span>, [ 'hierarchical' => true, … ] );</pre>
+  <h4>Pourquoi</h4>
+  <p>Les projets n’ont ni date ni catégorie du journal, mais des champs à eux (rôle, outils, liens), leur liste et leur mise en page.
+    Rangés dans les articles, ils se mélangeraient au journal. La taxonomie <code>type_projet</code> alimente les filtres du portfolio.</p>
+  <div class="box warn"><span class="t">Le piège n° 1</span>Après toute modification de <code>post-types.php</code> : <strong>Réglages > Permaliens > Enregistrer</strong>. Sinon <code>/portfolio/</code> renvoie une 404.</div>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/plugins/post-types/registering-custom-post-types/">Registering Custom Post Types</a> · <a href="https://developer.wordpress.org/reference/functions/register_post_type/">register_post_type()</a></li>
+    <li><a href="https://developer.wordpress.org/plugins/taxonomies/working-with-custom-taxonomies/">Working with Custom Taxonomies</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Le menu « Projets » est dans l’admin, avec l’icône portfolio.</li><li><code>/portfolio/</code> et <code>/type-de-projet/wordpress/</code> s’affichent.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Cite un autre site où un CPT serait utile, et lequel (ex. : un restaurant → « plat »).</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">9</div><h2>Les champs ACF</h2></div>
+  <div class="facts"><b>Objectif</b><span>Rendre administrables tous les blocs structurés de la maquette.</span>
+    <b>Avant</b><span>Textes de l’accueil, de l’à-propos, fiches projets : écrits en dur.</span>
+    <b>Fichiers</b><span><code>inc/acf-fields.php</code>, et tous les templates qui appellent <code>wp_stage_field()</code></span></div>
+  <h4>Ce qu’on fait</h4>
+  <p>Quatre groupes de champs, <strong>déclarés en PHP</strong> : Accueil — hero, À propos, Journal de bord (articles), Étude de cas (projets).
+    Chaque groupe a une <em>location</em> (les écrans où il apparaît).</p>
+<pre>acf_add_local_field_group( [
+	'key'      => 'group_wp_stage_article',
+	'title'    => 'Journal de bord',
+	'location' => [ [ [ 'param' => 'post_type', 'operator' => '==', 'value' => 'post' ] ] ],
+	'position' => 'side',
+	'fields'   => [ wp_stage_acf( 'semaine', 'Semaine du stage', 'number', [ 'min' => 1, 'max' => 8 ] ), … ],
+] );</pre>
+  <p>Et dans le template : <code>$semaine = wp_stage_field( 'semaine' );</code> puis <code>if ( $semaine ) … echo esc_html( $semaine );</code></p>
+  <h4>Pourquoi</h4>
+  <ul>
+    <li>L’éditeur donne <em>une</em> zone de texte ; la maquette a des blocs précis. Des champs nommés = la cliente remplit des cases, le template s’occupe du design.</li>
+    <li><strong>En PHP</strong> : les champs sont versionnés avec le thème et ne se perdent pas d’un site à l’autre. Conséquence : ils n’apparaissent pas dans le menu ACF.</li>
+    <li>ACF gratuit n’a pas de répéteur : les blocs répétés sont des groupes numérotés (<code>mission_1</code>, <code>mission_2</code>…), masqués s’ils sont vides.</li>
+  </ul>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://www.advancedcustomfields.com/resources/register-fields-via-php/">ACF : Register fields via PHP</a> · <a href="https://www.advancedcustomfields.com/resources/get_field/">get_field()</a></li>
+    <li><a href="https://www.advancedcustomfields.com/resources/">ACF : documentation des types de champs</a></li>
+    <li>En vidéo : <a href="https://grafikart.fr/tutoriels/wordpress-acf-1289">Grafikart, « Plugin ACF »</a> (25 min), voir « Pour continuer » à la fin du guide</li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Je modifie la semaine d’un article dans l’admin : la page de l’article change.</li><li>Je vide un bloc « Étape de la démarche » d’un projet : il disparaît de la page.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Pourquoi déclarer les champs en PHP plutôt que dans l’interface d’ACF ? Un inconvénient ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">10</div><h2>Les pages particulières</h2></div>
+  <div class="facts"><b>Objectif</b><span>Une mise en page dédiée pour À propos et le plan du site, le reste avec <code>page.php</code>.</span>
+    <b>Fichiers</b><span><code>page-a-propos.php</code>, <code>page-plan-du-site.php</code>, <code>page.php</code>, <code>404.php</code></span></div>
+  <h4>Deux façons de cibler une page</h4>
+  <table>
+    <tr><th style="width:26%">Méthode</th><th>Comment</th><th>Exemple</th></tr>
+    <tr><td><strong>Par le slug</strong></td><td>Nommer le fichier <code>page-{slug}.php</code>. Automatique, mais casse si on change le slug.</td><td><code>page-plan-du-site.php</code></td></tr>
+    <tr><td><strong>Par un modèle</strong></td><td>Commencer le fichier par <code>Template Name: À propos</code>. Il apparaît dans <em>Attributs de la page > Modèle</em>.</td><td><code>page-a-propos.php</code> (groupe ACF lié à ce modèle)</td></tr>
+  </table>
+  <p>Le plan du site est <strong>généré</strong> : pages, articles et projets publiés, lus dans la base. Il ne sera jamais en retard sur le contenu.
+    Crédits et mentions légales passent par <code>page.php</code> : leur contenu est dans l’éditeur.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul><li><a href="https://developer.wordpress.org/themes/template-files-section/page-template-files/">Page Template Files</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Sur la page À propos, le modèle « À propos » est sélectionné et les onglets ACF apparaissent.</li><li>Je publie une page de test : elle apparaît dans le plan du site.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Si je renomme le slug « plan-du-site » en « sitemap », que se passe-t-il ? Comment le corriger ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">11</div><h2>Le formulaire de contact</h2></div>
+  <div class="facts"><b>Objectif</b><span>Un vrai envoi d’e-mail, sécurisé, sans extension.</span>
+    <b>Fichiers</b><span><code>template-parts/contact-modal.php</code>, <code>inc/contact.php</code>, <code>assets/js/main.js</code></span></div>
+  <h4>Le trajet d’un message</h4>
+  <ol>
+    <li>Le formulaire est posté sur <code>admin-post.php</code> avec un champ caché <code>action=wp_stage_contact</code> et un <strong>nonce</strong> (<code>wp_nonce_field()</code>).</li>
+    <li>WordPress déclenche les hooks <code>admin_post_nopriv_wp_stage_contact</code> (visiteur) et <code>admin_post_wp_stage_contact</code> (connecté).</li>
+    <li><code>check_admin_referer()</code> vérifie le nonce : le formulaire vient bien du site.</li>
+    <li>Un <strong>champ piège</strong> invisible (<code>site_web</code>) : un humain le laisse vide, un robot le remplit. On fait semblant d’avoir envoyé.</li>
+    <li>Chaque champ est <strong>nettoyé</strong> : <code>sanitize_text_field()</code>, <code>sanitize_email()</code>, <code>sanitize_textarea_field()</code>.</li>
+    <li><code>wp_mail()</code> envoie à l’adresse de l’admin, avec <em>Reply-To</em> du visiteur, puis <code>wp_safe_redirect()</code> renvoie sur la page avec <code>?contact=envoye</code>.</li>
+  </ol>
+  <div class="box"><span class="t">Nettoyer ≠ échapper</span><strong>Nettoyer</strong> (sanitize) = à l’<em>entrée</em>, quand une donnée arrive. <strong>Échapper</strong> (escape) = à la <em>sortie</em>, quand on l’affiche (étape 7). Il faut les deux.</div>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/reference/hooks/admin_post_action/">admin_post_{$action}</a> · <a href="https://developer.wordpress.org/reference/functions/wp_mail/">wp_mail()</a></li>
+    <li><a href="https://developer.wordpress.org/apis/security/nonces/">Nonces</a> · <a href="https://developer.wordpress.org/apis/security/sanitizing/">Sanitizing Data</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>J’envoie un message : il arrive dans Mailpit (Local > Tools > Mailpit).</li><li>Le message de confirmation s’affiche après l’envoi.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Explique ce qu’est un nonce à quelqu’un qui ne fait pas de web.</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">12</div><h2>Titre, description, nombre d’articles</h2></div>
+  <div class="facts"><b>Objectif</b><span>Un SEO de base propre et des listes au bon format, sans extension.</span>
+    <b>Fichiers</b><span><code>inc/setup.php</code></span></div>
+  <h4>Ce qu’on fait, avec des hooks</h4>
+  <table>
+    <tr><th style="width:36%">Hook</th><th>Effet</th></tr>
+    <tr><td>filtre <code>document_title_separator</code></td><td>« Page — Rapport de stage interactif » (tiret long comme dans la maquette)</td></tr>
+    <tr><td>filtre <code>document_title_parts</code></td><td>Titres de l’accueil, du portfolio et de la 404</td></tr>
+    <tr><td>action <code>wp_head</code></td><td>Meta description : l’extrait du contenu, sinon le slogan du site</td></tr>
+    <tr><td>action <code>pre_get_posts</code></td><td>9 articles par page dans le journal, tous les projets dans le portfolio</td></tr>
+    <tr><td>filtres <code>excerpt_length</code>, <code>excerpt_more</code></td><td>Extraits de 24 mots terminés par « … »</td></tr>
+  </table>
+  <h4>Pourquoi <code>pre_get_posts</code> plutôt qu’une nouvelle requête</h4>
+  <p>Modifier la requête <em>principale</em> avant qu’elle parte garde la pagination juste. Créer une seconde requête dans le template ferait deux requêtes, avec une pagination fausse.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul><li><a href="https://developer.wordpress.org/reference/hooks/pre_get_posts/">pre_get_posts</a> · <a href="https://developer.wordpress.org/reference/hooks/document_title_parts/">document_title_parts</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Le journal affiche 9 cartes par page et la pagination fonctionne.</li><li>La meta description d’un projet reprend son extrait (code source).</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Différence entre une action et un filtre, avec un exemple pris dans <code>setup.php</code>.</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">13</div><h2>Le contenu de démonstration</h2></div>
+  <div class="facts"><b>Objectif</b><span>Remplir le site d’un coup (pages, articles, projets, menus, champs) pour tester.</span>
+    <b>Fichiers</b><span><code>tools/demo-content.php</code>, <code>tools/demo-images.php</code></span></div>
+  <h4>Ce qu’on fait</h4>
+  <p>Local > clic droit sur le site > <strong>Open site shell</strong>, puis :</p>
+<pre>wp eval-file wp-content/themes/wp-stage/tools/demo-content.php   <span class="c"># pages, articles, projets, menus, ACF</span>
+wp eval-file wp-content/themes/wp-stage/tools/demo-images.php    <span class="c"># photos (connexion requise)</span></pre>
+  <p>Les scripts peuvent être relancés : ils mettent à jour au lieu de dupliquer. Ils ne sont <strong>jamais chargés</strong> par le site : ce sont des outils.</p>
+  <h4>Pourquoi</h4>
+  <p>Tester un thème vide ne prouve rien : il faut des titres longs, des champs vides, des images. Et pouvoir reconstruire le site en deux commandes.
+    WP-CLI, c’est WordPress en ligne de commande : très utile pour tout ce qui est répétitif.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul><li><a href="https://make.wordpress.org/cli/handbook/">WP-CLI Handbook</a> · <a href="https://developer.wordpress.org/cli/commands/eval-file/">wp eval-file</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Après le script, le journal, le portfolio et les menus sont remplis.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">14</div><h2>L’en-tête « cover » et deux bugs CSS</h2></div>
+  <div class="facts"><b>Objectif</b><span>Image à la une en pleine largeur sur les articles et les projets, titre posé dessus, lisible.</span>
+    <b>Fichiers</b><span><code>single.php</code>, <code>single-projet.php</code>, <code>assets/css/theme.css</code>, <code>inc/setup.php</code></span></div>
+  <h4>Ce qu’on fait</h4>
+<pre>&lt;header class="cover position-relative d-flex align-items-end bg-dark text-body" data-bs-theme="dark"&gt;
+	<span class="k">&lt;?php the_post_thumbnail( 'full', [ 'class' =&gt; 'cover-img object-fit-cover', 'sizes' =&gt; '100vw' ] ); ?&gt;</span>
+	&lt;div class="cover-overlay"&gt;&lt;/div&gt;            <span class="c">← dégradé sombre, plus foncé en bas</span>
+	&lt;div class="container position-relative pt-3 pb-5"&gt; … fil d'Ariane, titre, infos … &lt;/div&gt;
+&lt;/header&gt;</pre>
+  <ul>
+    <li><strong>Contraste</strong> : du blanc sur une photo claire est illisible. Le dégradé garantit la lisibilité quelle que soit l’image.</li>
+    <li><code>data-bs-theme="dark"</code> passe toutes les couleurs Bootstrap du bloc en version sombre.</li>
+    <li>Le CSS va dans un <strong>nouveau fichier</strong> <code>theme.css</code>, chargé après <code>main.css</code> (qui est compilé : on n’y touche pas à la main).</li>
+  </ul>
+  <h4>Deux bugs trouvés en route (une bonne leçon de debug)</h4>
+  <div class="box warn"><span class="t">1. Le titre restait foncé sur l’image</span>
+    Le mode sombre de <code>main.css</code> déclare <code>--bs-heading-color: inherit</code>. Sur une <em>variable</em> CSS, <code>inherit</code> reprend la valeur
+    du parent (le gris <code>#403E41</code> de <code>:root</code>), pas la couleur du texte. Trouvé avec l’inspecteur (F12 > onglet <em>Calculé</em> sur le h1).
+    Corrigé dans <code>theme.css</code> : <code>.cover { --bs-heading-color: var(--bs-emphasis-color); }</code></div>
+  <div class="box warn"><span class="t">2. Défilement horizontal sur mobile</span>
+    <code>row g-5</code> = gouttière de 3rem, donc marges négatives de 1,5rem de chaque côté, alors que le <code>.container</code> n’a que 0,75rem de padding.
+    La rangée dépasse de l’écran. Corrigé en <code>g-4 g-lg-5</code> sur les deux singles.</div>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/themes/functionality/featured-images-post-thumbnails/">Featured Images &amp; Post Thumbnails</a></li>
+    <li><a href="https://getbootstrap.com/docs/5.3/customize/color-modes/">Bootstrap : color modes</a> · <a href="https://getbootstrap.com/docs/5.3/layout/gutters/">Bootstrap : gutters</a></li>
+    <li><a href="https://developer.mozilla.org/fr/docs/Web/CSS/Using_CSS_custom_properties">MDN : propriétés personnalisées (variables CSS)</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Le titre est blanc et lisible sur plusieurs articles aux images différentes.</li><li>En 390 px de large (F12 > mode appareil), aucun défilement horizontal sur un article.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Comment as-tu (ou aurais-tu) trouvé chacun de ces deux bugs avec l’inspecteur ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">15</div><h2>Passer le site en HTTPS</h2></div>
+  <div class="facts"><b>Objectif</b><span>Plus de « Non sécurisé » : tout le site en <code>https://</code>, et <code>http://</code> redirigé.</span>
+    <b>Fichiers</b><span>Local, Réglages > Général, la base de données, <code>app/public/.htaccess</code></span></div>
+  <p>Le README (§ 10) détaille chaque clic. En résumé, et dans cet ordre :</p>
+  <ol>
+    <li><strong>Certificat</strong> : Local > Overview > SSL > <strong>Trust</strong>. Local fabrique un certificat « auto-signé » : il faut dire à Windows de lui faire confiance.</li>
+    <li><strong>Adresse du site</strong> : Réglages > Général, les deux URL en <code>https://</code>. WordPress te déconnecte : normal, reconnecte-toi en https.</li>
+    <li><strong>Anciens liens en base</strong> (menus personnalisés, champs ACF lien, images dans l’éditeur) : sauvegarde (Export), puis dans le site shell, <strong>d’abord en simulation</strong> :
+<pre>wp search-replace 'http://mon-site.local' 'https://mon-site.local' --all-tables --dry-run
+wp search-replace 'http://mon-site.local' 'https://mon-site.local' --all-tables</pre>
+      <span class="small">Jamais de rechercher/remplacer brut dans la base : certaines données « sérialisées » contiennent la longueur des textes, et <code>https</code> a une lettre de plus.</span></li>
+    <li><strong>Redirection</strong> : en haut de <code>app/public/.htaccess</code>, <em>au-dessus</em> du bloc <code># BEGIN WordPress</code> (que WordPress réécrit) :</li>
+  </ol>
+<pre><span class="c"># BEGIN Redirection HTTPS</span>
+&lt;IfModule mod_rewrite.c&gt;
+RewriteEngine On
+RewriteCond %{HTTP:X-Forwarded-Proto} =http        <span class="c"># en local (le routeur de Local transmet le protocole)</span>
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+&lt;/IfModule&gt;
+<span class="c"># END Redirection HTTPS</span></pre>
+  <p class="small">Chez un hébergeur classique, la condition devient <code>RewriteCond %{HTTPS} off</code>. <code>R=301</code> = redirection définitive : les navigateurs et Google la retiennent.</p>
+  <div class="docs"><span class="t">Doc à lire</span><ul>
+    <li><a href="https://developer.wordpress.org/advanced-administration/security/https/">HTTPS (WordPress Advanced Administration)</a></li>
+    <li><a href="https://developer.wordpress.org/cli/commands/search-replace/">wp search-replace</a> · <a href="https://developer.mozilla.org/fr/docs/Web/HTTP/Status/301">MDN : 301 Moved Permanently</a></li>
+    <li><a href="https://httpd.apache.org/docs/current/mod/mod_rewrite.html">Apache mod_rewrite</a></li></ul></div>
+  <h4>Vérifier</h4>
+  <ul class="check"><li>Le cadenas est présent sur toutes les pages (Ctrl + F5).</li><li>Je tape <code>http://mon-site.local/portfolio/</code> : j’arrive en <code>https://</code>.</li><li>Code source : Ctrl + F <code>http://mon-site.local</code> → 0 résultat.</li></ul>
+  <div class="notes"><div class="t">Mes notes</div><div class="q">Pourquoi un certificat ne suffit-il pas à supprimer le « Non sécurisé » ?</div><div class="lines"></div></div>
+</section>
+
+<section class="step">
+  <div class="step-head"><div class="step-num">16</div><h2>À toi : exercice et debug</h2></div>
+  <h3>Exercice 1 — Ajouter un sous-titre aux articles</h3>
+  <p>Le trajet complet d’une donnée, en trois temps : <strong>déclarer</strong> le champ, le <strong>remplir</strong>, l’<strong>afficher</strong>. Suis le README § 7.</p>
+  <ol>
+    <li>Dans <code>inc/acf-fields.php</code>, groupe <code>group_wp_stage_article</code> : un champ <code>sous_titre</code> de type texte.</li>
+    <li>Dans l’admin : remplir le sous-titre d’un article.</li>
+    <li>Dans <code>single.php</code>, sous le titre de l’en-tête cover : l’afficher en <code>&lt;p class="lead"&gt;</code>, seulement s’il est rempli, échappé.</li>
+    <li>Bonus : l’afficher aussi sur les cartes (<code>template-parts/card-journal.php</code>).</li>
+  </ol>
+  <h3>Exercice 2 — Debug : le défilement horizontal</h3>
+  <p>Le même bug qu’à l’étape 14 existe encore sur <strong>deux autres pages</strong>. Sans chercher dans ce guide :</p>
+  <ol>
+    <li>Trouve les pages concernées (F12 > mode appareil, 390 px de large, fais défiler horizontalement).</li>
+    <li>Trouve l’élément qui dépasse (inspecteur : survole les éléments jusqu’à trouver celui qui sort de l’écran).</li>
+    <li>Trouve la ligne dans le template et corrige-la. Vérifie sur mobile <em>et</em> sur ordinateur.</li>
+  </ol>
+  <h3>Exercice 3 — Ton propre HTTPS</h3>
+  <p>Sur ton installation Local, refais l’étape 15 seule, avec le README § 10. Note chaque écart entre ce que tu vois et ce qui est écrit.</p>
+
+  <div class="notes" style="--h:52mm"><div class="t">Mes notes — exercices</div>
+    <div class="q">Pour chaque exercice : qu’est-ce qui a marché du premier coup ? Où as-tu bloqué, et comment as-tu débloqué ?</div><div class="lines"></div></div>
+</section>
+
+<section class="page-break">
+  <h1>Pour continuer : la formation Grafikart</h1>
+  <p class="lead">Grafikart propose une formation vidéo en français, <a href="https://grafikart.fr/formations/creer-theme-wordpress">« Créer un thème WordPress »</a>
+    (51 chapitres). Tu n’as pas besoin de tout regarder : prends les chapitres qui correspondent à ce que tu viens de faire, <strong>après</strong> l’étape du guide correspondante.</p>
+  <table>
+    <tr><th style="width:38%">Chapitre</th><th style="width:12%">Durée</th><th>À regarder après…</th></tr>
+    <tr><td><a href="https://grafikart.fr/tutoriels/wordpress-loop-1257">La boucle WordPress</a></td><td>16 min</td><td>l’étape 6</td></tr>
+    <tr><td><a href="https://grafikart.fr/tutoriels/wordpress-hierarchy-1258">La hiérarchie des templates</a></td><td>11 min</td><td>l’étape 5</td></tr>
+    <tr><td><a href="https://grafikart.fr/tutoriels/wordpress-custom-post-type-1267">Les custom post type</a></td><td>10 min</td><td>l’étape 8</td></tr>
+    <tr><td><strong><a href="https://grafikart.fr/tutoriels/wordpress-acf-1289">Plugin ACF</a></strong></td><td>25 min</td><td><strong>l’étape 9 : c’est la vidéo prioritaire, en fin de journée</strong></td></tr>
+    <tr><td><a href="https://grafikart.fr/tutoriels/wordpress-acf-blocks-1301">Gestion des blocks via ACF</a></td><td>15 min</td><td>pour plus tard : demande ACF <em>PRO</em> et l’éditeur de blocs, pas utilisés ici</td></tr>
+  </table>
+  <h3>Comment regarder une vidéo de formation</h3>
+  <ol>
+    <li><strong>Mets en pause souvent.</strong> Une vidéo de 25 minutes se travaille en une heure.</li>
+    <li>À chaque notion, <strong>retrouve-la dans ton thème</strong> : où est la même chose dans <code>inc/acf-fields.php</code> ou <code>single.php</code> ?</li>
+    <li>Repère les <strong>différences</strong> : dans la vidéo, les champs sont peut-être créés dans l’interface d’ACF ; dans ton thème, ils sont déclarés en PHP (étape 9).
+      Les deux marchent : note pourquoi on a choisi le PHP.</li>
+    <li>Note les mots que tu ne connais pas, puis cherche-les dans la doc officielle.</li>
+  </ol>
+  <div class="notes" style="--h:60mm"><div class="t">Mes notes — vidéo « Plugin ACF »</div>
+    <div class="q">Ce que la vidéo fait autrement que ton thème, et ce que tu en penses. Les fonctions ACF vues dans la vidéo, et leur équivalent dans le thème.</div>
+    <div class="lines"></div></div>
+</section>
+
+<section class="page-break">
+  <h1>Pour finir</h1>
+  <h3>Ta méthode de debug, en quatre questions</h3>
+  <ol>
+    <li><strong>Est-ce le bon fichier ?</strong> Query Monitor > Template.</li>
+    <li><strong>La donnée existe-t-elle ?</strong> <code>var_dump( wp_stage_field( 'x' ) );</code> le temps de vérifier.</li>
+    <li><strong>Le HTML sort-il ?</strong> Code source (Ctrl + U). Si la balise est là, le problème est en CSS.</li>
+    <li><strong>Le CSS s’applique-t-il ?</strong> Inspecteur (F12) : une règle barrée est écrasée par une autre.</li>
+  </ol>
+  <h3>Les réflexes</h3>
+  <table>
+    <tr><th>Situation</th><th>Réflexe</th></tr>
+    <tr><td>404 sur le portfolio</td><td>Réglages > Permaliens > Enregistrer</td></tr>
+    <tr><td>Le CSS ne change pas</td><td>Ctrl + F5, ou augmenter <code>Version</code> dans <code>style.css</code></td></tr>
+    <tr><td>Page blanche</td><td><code>WP_DEBUG</code> à <code>true</code>, lire le fichier et la ligne</td></tr>
+    <tr><td>Champ ACF vide alors qu’il est rempli</td><td>Le nom exact du champ ; appel dans la boucle ?</td></tr>
+    <tr><td>« Non sécurisé »</td><td>README § 10</td></tr>
+  </table>
+  <div class="box ok"><span class="t">Et après ?</span>
+    Quand tu sauras réexpliquer chaque étape de ce guide <strong>sans le relire</strong>, tu pourras utiliser l’IA comme un outil : pour aller plus vite sur ce que tu sais déjà
+    faire, et vérifier ce qu’elle propose. Pas avant. Ce jour-là, tu reconnaîtras tout de suite un code qui ne va pas : <code>$_POST</code> non nettoyé,
+    <code>echo</code> sans échappement, une extension installée pour trois lignes de code.</div>
+  <div class="notes" style="--h:68mm"><div class="t">Mes notes — bilan</div>
+    <div class="q">Relis ta note du début (« ce qui te semble le plus flou »). Est-ce plus clair ? Qu’est-ce qui reste flou ? Les trois choses que tu retiens de ce guide :</div>
+    <div class="lines"></div></div>
+</section>
+
+</body>
+</html>

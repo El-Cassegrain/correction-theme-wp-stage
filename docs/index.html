@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Correction du thème WP Stage — consignes pour Elisa</title>
+	<meta name="description" content="Guide de correction pas à pas du thème WordPress WP Stage 2026 et programme de travail.">
+	<meta name="robots" content="noindex">
+	<style>
+		:root { --p: #7b4bb3; --ink: #2b2a2e; --mute: #6b6870; --line: #e3dde9; color-scheme: light dark; }
+		* { box-sizing: border-box; }
+		body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: #faf8fc; }
+		main { max-width: 760px; margin: 0 auto; padding: 0 20px 64px; }
+		header { background: linear-gradient(135deg, #2a1f38, #7b4bb3); color: #fff; padding: 56px 20px 48px; margin-bottom: 40px; }
+		header div { max-width: 760px; margin: 0 auto; }
+		header p { margin: 0; opacity: .9; }
+		.kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 13px; opacity: .8; margin-bottom: 12px; }
+		h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 0 0 16px; text-transform: uppercase; }
+		h2 { font-size: 22px; text-transform: uppercase; margin: 40px 0 12px; }
+		h2::after { content: ""; display: block; width: 36px; height: 4px; background: var(--p); border-radius: 2px; margin-top: 6px; }
+		a { color: var(--p); }
+		.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 8px; }
+		.btn { display: inline-block; padding: 12px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; text-transform: uppercase; font-size: 15px; }
+		.btn-primary { background: var(--p); color: #fff; }
+		.btn-outline { border: 2px solid var(--p); color: var(--p); }
+		.btn:focus-visible { outline: 3px solid #f0a6ff; outline-offset: 2px; }
+		ol.steps { padding-left: 0; list-style: none; counter-reset: s; }
+		ol.steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 60px; background: #fff; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+		ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 30px; height: 30px; border-radius: 50%; background: var(--p); color: #fff; font-weight: 700; display: grid; place-items: center; }
+		ol.steps small { display: block; color: var(--mute); }
+		.box { border-left: 4px solid var(--p); background: #fff; border-radius: 8px; padding: 14px 18px; margin: 20px 0; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+		code { font: 15px Consolas, monospace; background: #efe9f5; padding: 1px 5px; border-radius: 4px; }
+		footer { color: var(--mute); font-size: 14px; margin-top: 48px; }
+		@media (prefers-color-scheme: dark) {
+			body { background: #18161c; color: #e7e2ee; }
+			ol.steps li, .box { background: #221f28; border-color: #36313e; }
+			code { background: #2e2936; }
+			a, .btn-outline { color: #c9a6f0; border-color: #c9a6f0; }
+		}
+	</style>
+</head>
+<body>
+	<header>
+		<div>
+			<p class="kicker">Rapport de stage interactif · DEUST WMI</p>
+			<h1>Correction du thème WP Stage</h1>
+			<p>De l’intégration statique au thème WordPress : le guide pas à pas et ton programme de travail.</p>
+		</div>
+	</header>
+
+	<main>
+		<div class="actions">
+			<a class="btn btn-primary" href="guide-correction-wp-stage.pdf">Télécharger le guide (PDF)</a>
+			<a class="btn btn-outline" href="https://github.com/El-Cassegrain/correction-theme-wp-stage/archive/refs/heads/main.zip">Télécharger le thème (ZIP)</a>
+		</div>
+		<p><small>Le code du thème et son README : <a href="https://github.com/El-Cassegrain/correction-theme-wp-stage">github.com/El-Cassegrain/correction-theme-wp-stage</a></small></p>
+
+		<h2>Ton programme de demain</h2>
+		<p>Dans cet ordre, sans sauter d’étape. Tout est détaillé dans le guide.</p>
+		<ol class="steps">
+			<li><strong>Récupérer le thème corrigé</strong> et le copier dans ton site Local<small>Guide, étape 0 · A et B</small></li>
+			<li><strong>Installer les extensions</strong> Classic Editor, ACF, Query Monitor, puis activer le thème<small>Guide, étape 0 · C et D</small></li>
+			<li><strong>Remplir le site</strong> avec le contenu de démonstration<small>Guide, étape 0 · E</small></li>
+			<li><strong>Passer ton site en HTTPS</strong> : fini le « Non sécurisé »<small>Guide, étape 15 · README § 10</small></li>
+			<li><strong>Lire l’introduction</strong> (CMS, framework, sur mesure) et répondre dans les cadres « Mes notes »<small>Guide, introduction</small></li>
+			<li><strong>Parcourir les étapes 1 à 8</strong> : ouvrir chaque fichier, faire les « Vérifier », écrire tes notes<small>Guide, étapes 1 à 8</small></li>
+			<li><strong>En dernier, ACF</strong> : étape 9, la vidéo Grafikart « Plugin ACF », puis l’exercice du sous-titre<small>Guide, étape 9, « Pour continuer » et étape 16</small></li>
+		</ol>
+
+		<div class="box">
+			<strong>Les règles</strong><br>
+			Pas d’IA pour l’instant : on apprend à marcher avant d’apprendre à courir.
+			Imprime le guide ou garde-le ouvert à côté, et <strong>note au fur et à mesure ce que tu comprends</strong> (et ce que tu ne comprends pas).
+			Si tu bloques, note ce que tu as fait, ce que tu attendais et le message d’erreur exact : on regardera ensemble.
+		</div>
+
+		<footer>Préparé par Etienne Leriche, tuteur de stage · décembre 2026</footer>
+	</main>
+</body>
+</html>

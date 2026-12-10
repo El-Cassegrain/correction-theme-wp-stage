@@ -1,0 +1,41 @@
+/*
+ * theme.css — styles propres au thème WordPress, chargés APRÈS main.css (inc/setup.php).
+ *
+ * main.css est compilé depuis le Sass du projet statique : on n'y touche pas à la main.
+ * Ce fichier contient uniquement ce que Bootstrap ne sait pas faire avec ses classes utilitaires.
+ */
+
+/*
+ * En-tête « cover » des articles (single.php) et des projets (single-projet.php) :
+ * image mise en avant en pleine largeur, titre posé dessus.
+ *
+ *  <header class="cover position-relative d-flex align-items-end bg-dark" data-bs-theme="dark">
+ *    <img class="cover-img …">         → l'image, étirée sur tout le bloc
+ *    <div class="cover-overlay"></div> → le dégradé sombre qui garantit le contraste du texte
+ *    <div class="container …">…</div>  → fil d'Ariane, titre, infos
+ *  </header>
+ *
+ * data-bs-theme="dark" bascule les couleurs Bootstrap du bloc en version sombre :
+ * le texte, les liens du fil d'Ariane et text-body-secondary passent en clair, sans CSS en plus.
+ */
+.cover {
+	min-height: clamp(24rem, 65vh, 40rem);
+	/*
+	 * Le mode sombre de main.css déclare --bs-heading-color: inherit. Sur une variable CSS, « inherit »
+	 * reprend la valeur du parent (le gris #403E41 de :root), pas la couleur du texte : le h1 resterait foncé.
+	 */
+	--bs-heading-color: var(--bs-emphasis-color);
+}
+
+.cover-img,
+.cover-overlay {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* Plus sombre en bas, là où se trouve le texte ; l'image reste lisible en haut. */
+.cover-overlay {
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.25) 100%);
+}

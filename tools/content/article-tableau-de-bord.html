@@ -1,0 +1,37 @@
+<p class="lead">
+Après six semaines de préparation, le tableau de bord était la pièce maîtresse de l’application :
+l’écran que le client ouvrira chaque matin. Il fallait qu’il soit lisible en un coup d’œil.
+</p>
+<h2 class="h4 fw-bold mt-5">Le besoin</h2>
+<p>
+Le client voulait suivre trois choses : son chiffre d’affaires du mois, les devis en attente et les
+rendez-vous de la semaine. Pendant l’atelier de maquettage, nous avions volontairement écarté tout le reste
+pour garder un écran simple.
+</p>
+<h2 class="h4 fw-bold mt-5">Ce que j’ai réalisé</h2>
+<ul>
+<li>des cartes de statistiques réutilisables, alimentées par des vues SQL Supabase ;</li>
+<li>un graphique d’évolution sur douze mois, avec un tableau de données en alternative accessible ;</li>
+<li>un filtre par période qui met à jour l’URL, pour pouvoir partager une vue précise ;</li>
+<li>des états vides et des états de chargement pour chaque bloc.</li>
+</ul>
+<figure class="my-5">
+<blockquote class="blockquote border-start border-primary border-4 ps-4">
+<p>« Un tableau de bord n’est pas réussi quand il montre tout, mais quand il répond à la question qu’on se pose en l’ouvrant. »</p>
+</blockquote>
+<figcaption class="blockquote-footer ps-4 mb-0">Etienne, pendant la revue de maquette</figcaption>
+</figure>
+<h2 class="h4 fw-bold">Les difficultés</h2>
+<p>
+Le calcul des totaux côté navigateur ralentissait l’affichage dès quelques centaines de lignes. J’ai déplacé
+ces calculs dans une vue PostgreSQL : la page charge désormais trois nombres au lieu de toute la table.
+</p>
+<div class="alert alert-info d-flex gap-3 my-4" role="note">
+<i class="bi bi-lightbulb-fill fs-5 lh-1" aria-hidden="true"></i>
+<p class="small mb-0"><strong>Ce que je retiens :</strong> mesurer avant d’optimiser. L’outil Performance du navigateur m’a montré où partait le temps en quelques secondes.</p>
+</div>
+<h2 class="h4 fw-bold mt-5">La suite</h2>
+<p class="mb-0">
+La semaine prochaine sera consacrée aux tests avec le client, à la documentation et à la préparation de la
+soutenance.
+</p>
